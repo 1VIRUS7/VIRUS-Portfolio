@@ -37,7 +37,7 @@ portfolio/
 | Email, CV path, contact form endpoint | `CONFIG` at the top of `assets/js/main.js` |
 | Projects (cards and modal content, links) | `PROJECTS` in `assets/js/main.js` |
 | Terminal scan lines | `SERVICES` in `assets/js/main.js` |
-| Skill bar lengths | `data-level` on each `.bar` in `index.html` (0 to 100) |
+| Skill meter levels | `data-level` on each `.meter` in `index.html` (0 to 10) |
 | Colours for dark and light themes | `:root` / `[data-theme="light"]` in `assets/css/style.css` |
 | Availability line in the hero | `.status-pill` in `index.html` |
 | CV file | Replace `assets/cv/Abdelrahman-Mohamed-CV.pdf` |
@@ -48,20 +48,23 @@ To add a link to a project (GitHub repo, write-up), fill in its `links` array:
 links: [{ label: 'Read the write-up', href: 'https://...' }]
 ```
 
-## Contact form
+## Email and contact form
 
-Out of the box, the form validates input and then opens the visitor's email app with the message filled in.
-To receive messages directly instead:
+Every email link on the site opens **Gmail** in a new tab, addressed to you (no mail app needed).
+The contact form validates the visitor's input, then opens Gmail with the subject and message already written; the visitor just presses Send.
+
+To receive messages directly instead (without the visitor's Gmail):
 
 1. Create a free form at <https://formspree.io>.
 2. Paste its endpoint into `CONFIG.formEndpoint` in `main.js`, e.g. `'https://formspree.io/f/abcdwxyz'`.
 
 ## Features
 
+- Side rail that lists each section as an open port, matching the terminal scan; becomes a slide-in menu on phones.
 - Interactive terminal hero: an nmap-style scan where each open "service" jumps to a section. Try `help`, `whoami`, `ls`, `cd projects`, `cv`, `theme light`. Supports Tab completion and command history (arrow keys).
 - Dark and light themes, remembered between visits.
-- Sticky header with scroll spy, smooth scrolling and a full-screen mobile menu.
-- Filterable project cards with accessible detail modals (native `<dialog>`).
-- Skill bars that fill when scrolled into view.
+- Scroll spy, smooth scrolling and a live Cairo clock in the rail.
+- Filterable project list with accessible detail modals (native `<dialog>`).
+- Segmented skill meters that fill when scrolled into view.
 - Contact form with inline validation, a character counter and a spam honeypot.
 - Responsive from 320px phones to wide desktops; keyboard accessible; respects reduced-motion settings.

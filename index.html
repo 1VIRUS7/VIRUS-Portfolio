@@ -7,26 +7,20 @@
   <meta name="description" content="Portfolio of Abdelrahman Mohamed (VIRUS), Computer Science and Cybersecurity student at ERU focused on penetration testing, web exploitation and network security.">
   <meta name="author" content="Abdelrahman Mohamed">
 
-  <!-- Open Graph: controls how the link looks when shared on LinkedIn, WhatsApp, etc. -->
+  <!-- Open Graph: how the link looks when shared on LinkedIn, WhatsApp, etc. -->
   <meta property="og:type" content="website">
   <meta property="og:title" content="Abdelrahman Mohamed (VIRUS) | Offensive Security">
   <meta property="og:description" content="Penetration testing, web exploitation and security automation. President of the ERU Cyber Security Club.">
 
-  <!-- Browser UI colour, matched to the active theme -->
-  <meta name="theme-color" content="#0C1726" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#EDF1F6" media="(prefers-color-scheme: light)">
-
+  <meta name="theme-color" content="#0A1220">
   <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
 
-  <!-- Fonts are self-hosted (assets/fonts), so the page makes no third-party requests -->
+  <!-- Self-hosted fonts: the page makes no third-party requests -->
   <link rel="preload" href="assets/fonts/martian-mono-latin-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/style.css">
 
-  <!--
-    Apply the saved theme before the page paints, so there is no flash
-    of the wrong theme. Falls back to dark if nothing is saved.
-  -->
+  <!-- Apply the saved theme before first paint (no flash). Dark by default. -->
   <script>
     (function () {
       var theme = 'dark';
@@ -37,7 +31,7 @@
 </head>
 
 <body>
-  <!-- Icon sprite: each icon is referenced below with <use href="#i-name"> -->
+  <!-- Icon sprite: icons are used below with <use href="#i-name"> -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
     <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></symbol>
     <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h3.5l2 5-2.4 1.5a11 11 0 0 0 5.4 5.4L15 13.5l5 2V19a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></symbol>
@@ -49,99 +43,112 @@
     <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
     <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
     <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></symbol>
   </svg>
 
   <a class="skip-link" href="#main">Skip to content</a>
 
   <!-- ================================================================
-       HEADER / NAVIGATION
+       MOBILE TOP BAR (hidden on wide screens, where the rail is visible)
        ================================================================ -->
-  <header class="site-header" id="site-header">
-    <div class="container site-header__inner">
-      <a class="brand" href="#home" aria-label="VIRUS, back to top">
-        <span class="brand__prompt" aria-hidden="true">&gt;_</span>VIRUS
-      </a>
-
-      <nav class="nav" id="primary-nav" aria-label="Primary">
-        <ul class="nav__list">
-          <li><a class="nav__link" href="#about">About</a></li>
-          <li><a class="nav__link" href="#experience">Experience</a></li>
-          <li><a class="nav__link" href="#projects">Projects</a></li>
-          <li><a class="nav__link" href="#skills">Skills</a></li>
-          <li><a class="nav__link" href="#education">Education</a></li>
-          <li><a class="nav__link" href="#contact">Contact</a></li>
-        </ul>
-      </nav>
-
-      <div class="site-header__actions">
-        <!-- Theme toggle: label and icon are updated by main.js -->
-        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch to light theme">
-          <svg class="icon icon--sun" aria-hidden="true"><use href="#i-sun"/></svg>
-          <svg class="icon icon--moon" aria-hidden="true"><use href="#i-moon"/></svg>
-        </button>
-        <!-- Mobile menu toggle (hidden on wide screens) -->
-        <button class="icon-btn nav-toggle" id="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="primary-nav">
-          <svg class="icon icon--menu" aria-hidden="true"><use href="#i-menu"/></svg>
-          <svg class="icon icon--close" aria-hidden="true"><use href="#i-close"/></svg>
-        </button>
-      </div>
+  <header class="topbar">
+    <a class="brand" href="#home" aria-label="VIRUS, back to top"><span class="brand__prompt" aria-hidden="true">&gt;_</span>VIRUS</a>
+    <div class="topbar__actions">
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch to light theme">
+        <svg class="icon icon--sun" aria-hidden="true"><use href="#i-sun"/></svg>
+        <svg class="icon icon--moon" aria-hidden="true"><use href="#i-moon"/></svg>
+      </button>
+      <button class="icon-btn" id="rail-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="rail">
+        <svg class="icon icon--menu" aria-hidden="true"><use href="#i-menu"/></svg>
+        <svg class="icon icon--close" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
     </div>
   </header>
 
-  <main id="main">
+  <!-- ================================================================
+       SIDE RAIL: brand, section list (styled as open ports), quick links
+       On small screens this becomes a slide-in drawer.
+       ================================================================ -->
+  <aside class="rail" id="rail" aria-label="Site navigation">
+    <a class="brand rail__brand" href="#home" aria-label="VIRUS, back to top"><span class="brand__prompt" aria-hidden="true">&gt;_</span>VIRUS</a>
+
+    <nav class="rail__nav" aria-label="Sections">
+      <p class="rail__label" aria-hidden="true">open ports</p>
+      <!-- Port numbers match the scan in the terminal -->
+      <ol class="ports">
+        <li><a class="port" href="#about"><span class="port__num" aria-hidden="true">22</span><span class="port__name">About</span></a></li>
+        <li><a class="port" href="#experience"><span class="port__num" aria-hidden="true">80</span><span class="port__name">Experience</span></a></li>
+        <li><a class="port" href="#projects"><span class="port__num" aria-hidden="true">443</span><span class="port__name">Projects</span></a></li>
+        <li><a class="port" href="#skills"><span class="port__num" aria-hidden="true">1337</span><span class="port__name">Skills</span></a></li>
+        <li><a class="port" href="#education"><span class="port__num" aria-hidden="true">8080</span><span class="port__name">Education</span></a></li>
+        <li><a class="port" href="#contact"><span class="port__num" aria-hidden="true">25</span><span class="port__name">Contact</span></a></li>
+      </ol>
+    </nav>
+
+    <div class="rail__foot">
+      <a class="btn btn--ghost btn--block" href="assets/cv/Abdelrahman-Mohamed-CV.pdf" download>
+        <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Download CV
+      </a>
+      <div class="rail__row">
+        <a class="icon-btn" href="https://www.linkedin.com/in/abdelrahman-mohamed-virus-b8b62a295/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile (opens in a new tab)">
+          <svg class="icon" aria-hidden="true"><use href="#i-linkedin"/></svg>
+        </a>
+        <!-- Gmail compose link: opens Gmail in a new tab with the address filled in -->
+        <a class="icon-btn" data-gmail href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=abdelrahmanmalashhiccap71@gmail.com" target="_blank" rel="noopener noreferrer" aria-label="Email me on Gmail (opens in a new tab)">
+          <svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg>
+        </a>
+        <button class="icon-btn rail__theme" type="button" data-theme-toggle aria-label="Switch to light theme">
+          <svg class="icon icon--sun" aria-hidden="true"><use href="#i-sun"/></svg>
+          <svg class="icon icon--moon" aria-hidden="true"><use href="#i-moon"/></svg>
+        </button>
+      </div>
+      <p class="rail__clock">Cairo, <time id="local-time">--:--</time> local time</p>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim" hidden></div>
+
+  <main class="main" id="main">
 
     <!-- ================================================================
          HERO: name, intro and the interactive terminal
          ================================================================ -->
     <section class="hero" id="home" aria-labelledby="hero-title">
-      <div class="container hero__inner">
-        <div class="hero__intro">
-          <p class="status-pill"><span class="status-pill__dot" aria-hidden="true"></span>Open to penetration testing internships</p>
+      <div class="container">
+        <p class="status-pill"><span class="status-pill__dot" aria-hidden="true"></span>Open to penetration testing internships</p>
 
-          <h1 class="hero__title" id="hero-title">
-            <span>Abdelrahman</span>
-            <span>Mohamed</span>
-          </h1>
+        <h1 class="hero__title" id="hero-title">
+          <span>Abdelrahman</span>
+          <span>Mohamed<span class="hero__cursor" aria-hidden="true"></span></span>
+        </h1>
 
-          <p class="hero__lead">
-            Computer science student at the Egyptian Russian University, specializing in cybersecurity.
-            I test web applications and networks, and I write Python and Bash to automate the repetitive parts.
-          </p>
-
-          <div class="hero__actions">
-            <a class="btn btn--primary" href="#projects">View projects</a>
-            <a class="btn btn--ghost" href="assets/cv/Abdelrahman-Mohamed-CV.pdf" download>
-              <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
-              Download CV
-            </a>
+        <div class="hero__body">
+          <div class="hero__intro">
+            <p class="hero__lead">
+              Computer science student at the Egyptian Russian University, specializing in cybersecurity.
+              I test web applications and networks, and I write Python and Bash to automate the repetitive parts.
+            </p>
+            <div class="hero__actions">
+              <a class="btn btn--primary" href="#projects">View projects</a>
+              <a class="btn btn--ghost" data-gmail href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=abdelrahmanmalashhiccap71@gmail.com" target="_blank" rel="noopener noreferrer">
+                <svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg>Email me
+              </a>
+            </div>
           </div>
 
-          <ul class="hero__links" aria-label="Profiles">
-            <li>
-              <a href="https://www.linkedin.com/in/abdelrahman-mohamed-virus-b8b62a295/" target="_blank" rel="noopener noreferrer">
-                <svg class="icon" aria-hidden="true"><use href="#i-linkedin"/></svg>LinkedIn
-              </a>
-            </li>
-            <li>
-              <a href="mailto:abdelrahmanmalashhiccap71@gmail.com">
-                <svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg>Email
-              </a>
-            </li>
-          </ul>
-        </div>
-
-        <!-- Interactive terminal. main.js plays the scan, then accepts commands. -->
-        <div class="terminal" id="terminal">
-          <div class="terminal__bar">
-            <span class="terminal__title">virus@eru:~</span>
-            <span class="terminal__hint">type <kbd>help</kbd></span>
-          </div>
-          <div class="terminal__body" id="terminal-body">
-            <div class="terminal__output" id="terminal-output" role="log" aria-live="polite" aria-label="Terminal output"></div>
-            <form class="terminal__prompt" id="terminal-form" autocomplete="off">
-              <label for="terminal-input" class="terminal__ps1"><span class="t-user">virus@eru</span>:<span class="t-path">~</span>$</label>
-              <input class="terminal__input" id="terminal-input" type="text" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="Terminal command. Type help for a list of commands.">
-            </form>
+          <!-- Interactive terminal. main.js plays the scan, then accepts commands. -->
+          <div class="terminal" id="terminal">
+            <div class="terminal__bar">
+              <span class="terminal__title">virus@eru:~</span>
+              <span class="terminal__hint">type <kbd>help</kbd></span>
+            </div>
+            <div class="terminal__body" id="terminal-body">
+              <div class="terminal__output" id="terminal-output" role="log" aria-live="polite" aria-label="Terminal output"></div>
+              <form class="terminal__prompt" id="terminal-form" autocomplete="off">
+                <label for="terminal-input" class="terminal__ps1"><span class="t-user">virus@eru</span>:<span class="t-path">~</span>$</label>
+                <input class="terminal__input" id="terminal-input" type="text" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="Terminal command. Type help for a list of commands.">
+              </form>
+            </div>
           </div>
         </div>
       </div>
@@ -151,111 +158,129 @@
          ABOUT
          ================================================================ -->
     <section class="section" id="about" aria-labelledby="about-title">
-      <div class="container about">
-        <div class="about__text">
-          <h2 class="section__title" id="about-title">About me</h2>
-          <p>
-            I'm a Computer Science and Cybersecurity student at the Egyptian Russian University, focused on offensive security.
-            Most of my practice happens on Hack The Box, TryHackMe and PortSwigger Web Security Academy, where I work through
-            network enumeration, web vulnerability exploitation and post-exploitation.
-          </p>
-          <p>
-            Outside the labs, I co-founded and now lead ERU's first official Cyber Security Club. I run hands-on training
-            for members and write the material they learn from. I'm building toward real-world penetration testing
-            methodology, one engagement-style lab at a time.
-          </p>
-        </div>
+      <div class="container section__inner">
+        <header class="section__head">
+          <p class="section__port" aria-hidden="true">22/tcp</p>
+          <h2 class="section__title" id="about-title">About</h2>
+        </header>
 
-        <!-- Quick facts, read as a key/value list -->
-        <dl class="facts">
-          <div class="facts__row"><dt>Based in</dt><dd>Cairo, Egypt</dd></div>
-          <div class="facts__row"><dt>Studying</dt><dd>B.Sc. Computer Science &amp; Cybersecurity, ERU, graduating 2027</dd></div>
-          <div class="facts__row"><dt>Focus</dt><dd>Web application and network penetration testing</dd></div>
-          <div class="facts__row"><dt>Currently</dt><dd>Hack The Box Academy, AI Red Teamer path</dd></div>
-          <div class="facts__row"><dt>Handle</dt><dd><code>VIRUS</code></dd></div>
-          <div class="facts__row"><dt>Speaks</dt><dd>Arabic, English, German, Russian</dd></div>
-        </dl>
+        <div class="section__body about">
+          <div class="about__text">
+            <p class="about__intro">
+              I'm a Computer Science and Cybersecurity student at the Egyptian Russian University, focused on offensive security.
+            </p>
+            <p>
+              Most of my practice happens on Hack The Box, TryHackMe and PortSwigger Web Security Academy, where I work through
+              network enumeration, web vulnerability exploitation and post-exploitation.
+            </p>
+            <p>
+              Outside the labs, I co-founded and now lead ERU's first official Cyber Security Club. I run hands-on training
+              for members and write the material they learn from, and I'm building toward real-world penetration testing
+              methodology one engagement-style lab at a time.
+            </p>
+          </div>
+
+          <dl class="facts">
+            <div class="facts__row"><dt>Based in</dt><dd>Cairo, Egypt</dd></div>
+            <div class="facts__row"><dt>Studying</dt><dd>B.Sc. Computer Science &amp; Cybersecurity, ERU, graduating 2027</dd></div>
+            <div class="facts__row"><dt>Focus</dt><dd>Web application and network penetration testing</dd></div>
+            <div class="facts__row"><dt>Currently</dt><dd>Hack The Box Academy, AI Red Teamer path</dd></div>
+            <div class="facts__row"><dt>Handle</dt><dd><code>VIRUS</code></dd></div>
+            <div class="facts__row"><dt>Speaks</dt><dd>Arabic, English, German, Russian</dd></div>
+          </dl>
+        </div>
       </div>
     </section>
 
     <!-- ================================================================
-         EXPERIENCE: one organisation, three roles, shown as a timeline
+         EXPERIENCE: one organisation, three roles, as a dated log
          ================================================================ -->
     <section class="section" id="experience" aria-labelledby="experience-title">
-      <div class="container">
-        <h2 class="section__title" id="experience-title">Experience</h2>
+      <div class="container section__inner">
+        <header class="section__head">
+          <p class="section__port" aria-hidden="true">80/tcp</p>
+          <h2 class="section__title" id="experience-title">Experience</h2>
+        </header>
 
-        <article class="org">
-          <header class="org__head">
-            <h3 class="org__name">ERU Cyber Security Club</h3>
-            <p class="org__meta">Egyptian Russian University, Badr City <span class="org__dates">Nov 2025 to present</span></p>
-          </header>
+        <div class="section__body">
+          <article class="org">
+            <header class="org__head">
+              <h3 class="org__name">ERU Cyber Security Club</h3>
+              <p class="org__meta">Egyptian Russian University, Badr City <span class="org__dates">Nov 2025 to present</span></p>
+            </header>
 
-          <ol class="timeline">
-            <li class="timeline__item">
-              <div class="timeline__head">
-                <h4 class="timeline__role">Co-Founder</h4>
-                <p class="timeline__date"><time datetime="2025-11">Nov 2025</time> to present</p>
-              </div>
-              <ul class="timeline__points">
-                <li>Co-founded the first official Cyber Security Club at ERU and helped set its vision, structure and operating foundations.</li>
-                <li>Built the early workflows and role responsibilities that let the club execute consistently as it grew.</li>
-                <li>Planned and coordinated the club's first initiatives through to delivery.</li>
-              </ul>
-            </li>
-            <li class="timeline__item">
-              <div class="timeline__head">
-                <h4 class="timeline__role">President</h4>
-                <p class="timeline__date"><time datetime="2025-12">Dec 2025</time> to present</p>
-              </div>
-              <ul class="timeline__points">
-                <li>Lead the club's strategy and overall operations, keeping teams aligned on shared priorities.</li>
-                <li>Oversee planning and delivery of key initiatives with clear governance and performance standards.</li>
-                <li>Strengthen internal coordination and external engagement to support sustainable growth.</li>
-              </ul>
-            </li>
-            <li class="timeline__item">
-              <div class="timeline__head">
-                <h4 class="timeline__role">Technical Team Member</h4>
-                <p class="timeline__date"><time datetime="2026-01">Jan 2026</time> to present</p>
-              </div>
-              <ul class="timeline__points">
-                <li>Deliver structured technical training sessions and mentor members through hands-on practice.</li>
-                <li>Develop and maintain instructional materials, exercises and project-based learning plans.</li>
-                <li>Give members ongoing feedback to improve their technical performance and readiness.</li>
-              </ul>
-            </li>
-          </ol>
-        </article>
+            <ol class="log">
+              <li class="log__item">
+                <time class="log__date" datetime="2025-11">Nov 2025</time>
+                <div class="log__content">
+                  <h4 class="log__role">Co-Founder</h4>
+                  <ul class="log__points">
+                    <li>Co-founded the first official Cyber Security Club at ERU and helped set its vision, structure and operating foundations.</li>
+                    <li>Built the early workflows and role responsibilities that let the club execute consistently as it grew.</li>
+                    <li>Planned and coordinated the club's first initiatives through to delivery.</li>
+                  </ul>
+                </div>
+              </li>
+              <li class="log__item">
+                <time class="log__date" datetime="2025-12">Dec 2025</time>
+                <div class="log__content">
+                  <h4 class="log__role">President</h4>
+                  <ul class="log__points">
+                    <li>Lead the club's strategy and overall operations, keeping teams aligned on shared priorities.</li>
+                    <li>Oversee planning and delivery of key initiatives with clear governance and performance standards.</li>
+                    <li>Strengthen internal coordination and external engagement to support sustainable growth.</li>
+                  </ul>
+                </div>
+              </li>
+              <li class="log__item">
+                <time class="log__date" datetime="2026-01">Jan 2026</time>
+                <div class="log__content">
+                  <h4 class="log__role">Technical Team Member</h4>
+                  <ul class="log__points">
+                    <li>Deliver structured technical training sessions and mentor members through hands-on practice.</li>
+                    <li>Develop and maintain instructional materials, exercises and project-based learning plans.</li>
+                    <li>Give members ongoing feedback to improve their technical performance and readiness.</li>
+                  </ul>
+                </div>
+              </li>
+            </ol>
+          </article>
+        </div>
       </div>
     </section>
 
     <!-- ================================================================
-         PROJECTS: cards and modal are generated from PROJECTS in main.js
+         PROJECTS: rows and modal are generated from PROJECTS in main.js
          ================================================================ -->
     <section class="section" id="projects" aria-labelledby="projects-title">
-      <div class="container">
-        <div class="section__head">
+      <div class="container section__inner">
+        <header class="section__head">
+          <p class="section__port" aria-hidden="true">443/tcp</p>
           <h2 class="section__title" id="projects-title">Projects</h2>
+        </header>
+
+        <div class="section__body">
           <p class="section__lead">Security assessments, write-ups and builds from the club, my coursework and my own practice. Select a project for details.</p>
-        </div>
 
-        <!-- Filter buttons: data-filter must match a project's "category" in main.js -->
-        <div class="filters" role="group" aria-label="Filter projects">
-          <button class="filter" type="button" data-filter="all" aria-pressed="true">All</button>
-          <button class="filter" type="button" data-filter="security" aria-pressed="false">Security</button>
-          <button class="filter" type="button" data-filter="development" aria-pressed="false">Development</button>
-          <button class="filter" type="button" data-filter="ai" aria-pressed="false">AI &amp; data</button>
-        </div>
+          <div class="projects__bar">
+            <!-- data-filter must match a project's "category" in main.js -->
+            <div class="filters" role="group" aria-label="Filter projects">
+              <button class="filter" type="button" data-filter="all" aria-pressed="true">All</button>
+              <button class="filter" type="button" data-filter="security" aria-pressed="false">Security</button>
+              <button class="filter" type="button" data-filter="development" aria-pressed="false">Development</button>
+              <button class="filter" type="button" data-filter="ai" aria-pressed="false">AI &amp; data</button>
+            </div>
+            <p class="projects__count" id="project-count" aria-live="polite"></p>
+          </div>
 
-        <div class="projects" id="project-grid">
-          <noscript><p>Turn on JavaScript to see the project list.</p></noscript>
+          <ul class="findings" id="project-list">
+            <li><noscript>Turn on JavaScript to see the project list.</noscript></li>
+          </ul>
         </div>
-        <p class="projects__count" id="project-count" aria-live="polite"></p>
       </div>
     </section>
 
-    <!-- Project details modal (native <dialog>: handles focus and Esc for us) -->
+    <!-- Project details modal (native <dialog>: handles focus and Esc) -->
     <dialog class="modal" id="project-modal" aria-labelledby="modal-title">
       <div class="modal__inner">
         <header class="modal__head">
@@ -263,7 +288,7 @@
             <p class="modal__meta" id="modal-meta"></p>
             <h3 class="modal__title" id="modal-title"></h3>
           </div>
-          <button class="icon-btn modal__close" type="button" data-close aria-label="Close project details">
+          <button class="icon-btn" type="button" data-close aria-label="Close project details">
             <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
           </button>
         </header>
@@ -275,73 +300,75 @@
          SKILLS
          ================================================================ -->
     <section class="section" id="skills" aria-labelledby="skills-title">
-      <div class="container">
-        <div class="section__head">
+      <div class="container section__inner">
+        <header class="section__head">
+          <p class="section__port" aria-hidden="true">1337/tcp</p>
           <h2 class="section__title" id="skills-title">Skills</h2>
+        </header>
+
+        <div class="section__body">
           <p class="section__lead">Self-assessed levels, backed by the training paths and certifications listed under Education.</p>
-        </div>
 
-        <div class="skills">
-          <!--
-            Core skills. Edit data-level (0 to 100) to change a bar's length;
-            the word on the right is what visitors read.
-          -->
-          <div class="skills__col">
-            <h3 class="skills__heading">Core skills</h3>
-            <ul class="bars">
-              <li class="bar" data-level="82"><span class="bar__label">Web application testing (OWASP Top 10)</span><span class="bar__value">Proficient</span><span class="bar__track"><span class="bar__fill"></span></span></li>
-              <li class="bar" data-level="80"><span class="bar__label">Network pentesting and enumeration</span><span class="bar__value">Proficient</span><span class="bar__track"><span class="bar__fill"></span></span></li>
-              <li class="bar" data-level="68"><span class="bar__label">Exploitation and post-exploitation</span><span class="bar__value">Intermediate</span><span class="bar__track"><span class="bar__fill"></span></span></li>
-              <li class="bar" data-level="62"><span class="bar__label">Active Directory</span><span class="bar__value">Intermediate</span><span class="bar__track"><span class="bar__fill"></span></span></li>
-              <li class="bar" data-level="76"><span class="bar__label">Linux administration and Bash</span><span class="bar__value">Proficient</span><span class="bar__track"><span class="bar__fill"></span></span></li>
-              <li class="bar" data-level="74"><span class="bar__label">Python scripting and automation</span><span class="bar__value">Proficient</span><span class="bar__track"><span class="bar__fill"></span></span></li>
-              <li class="bar" data-level="58"><span class="bar__label">Cryptography</span><span class="bar__value">Intermediate</span><span class="bar__track"><span class="bar__fill"></span></span></li>
-              <li class="bar" data-level="42"><span class="bar__label">Cloud security (AWS)</span><span class="bar__value">Foundational</span><span class="bar__track"><span class="bar__fill"></span></span></li>
-            </ul>
+          <div class="skills">
+            <div class="skills__col">
+              <h3 class="skills__heading">Core skills</h3>
+              <!--
+                Each meter has 10 segments. data-level (0 to 10) sets how many fill;
+                the word on the right is what visitors read.
+              -->
+              <ul class="meters">
+                <li class="meter" data-level="8"><span class="meter__label">Web application testing (OWASP Top 10)</span><span class="meter__value">Proficient</span></li>
+                <li class="meter" data-level="8"><span class="meter__label">Network pentesting and enumeration</span><span class="meter__value">Proficient</span></li>
+                <li class="meter" data-level="7"><span class="meter__label">Exploitation and post-exploitation</span><span class="meter__value">Intermediate</span></li>
+                <li class="meter" data-level="6"><span class="meter__label">Active Directory</span><span class="meter__value">Intermediate</span></li>
+                <li class="meter" data-level="8"><span class="meter__label">Linux administration and Bash</span><span class="meter__value">Proficient</span></li>
+                <li class="meter" data-level="7"><span class="meter__label">Python scripting and automation</span><span class="meter__value">Proficient</span></li>
+                <li class="meter" data-level="6"><span class="meter__label">Cryptography</span><span class="meter__value">Intermediate</span></li>
+                <li class="meter" data-level="4"><span class="meter__label">Cloud security (AWS)</span><span class="meter__value">Foundational</span></li>
+              </ul>
 
-            <h3 class="skills__heading">Languages</h3>
-            <!-- Language bars follow the CEFR scale -->
-            <ul class="bars bars--compact">
-              <li class="bar" data-level="100"><span class="bar__label">Arabic</span><span class="bar__value">Native</span><span class="bar__track"><span class="bar__fill"></span></span></li>
-              <li class="bar" data-level="95"><span class="bar__label">English</span><span class="bar__value">C2, full professional</span><span class="bar__track"><span class="bar__fill"></span></span></li>
-              <li class="bar" data-level="55"><span class="bar__label">German</span><span class="bar__value">B1, intermediate</span><span class="bar__track"><span class="bar__fill"></span></span></li>
-              <li class="bar" data-level="35"><span class="bar__label">Russian</span><span class="bar__value">A2, beginner</span><span class="bar__track"><span class="bar__fill"></span></span></li>
-            </ul>
-          </div>
+              <h3 class="skills__heading skills__heading--spaced">Languages</h3>
+              <ul class="meters meters--quiet">
+                <li class="meter" data-level="10"><span class="meter__label">Arabic</span><span class="meter__value">Native</span></li>
+                <li class="meter" data-level="9"><span class="meter__label">English</span><span class="meter__value">C2, full professional</span></li>
+                <li class="meter" data-level="5"><span class="meter__label">German</span><span class="meter__value">B1, intermediate</span></li>
+                <li class="meter" data-level="3"><span class="meter__label">Russian</span><span class="meter__value">A2, beginner</span></li>
+              </ul>
+            </div>
 
-          <!-- Toolbox: grouped tags -->
-          <div class="skills__col">
-            <h3 class="skills__heading">Toolbox</h3>
-            <dl class="toolbox">
-              <div class="toolbox__group">
-                <dt>Security tools</dt>
-                <dd><ul class="tags"><li>Nmap</li><li>Burp Suite</li><li>Metasploit</li><li>Wireshark</li><li>Nessus</li><li>Acunetix</li><li>SQLmap</li><li>FFUF</li><li>Hydra</li></ul></dd>
-              </div>
-              <div class="toolbox__group">
-                <dt>Networking and systems</dt>
-                <dd><ul class="tags"><li>TCP/IP</li><li>Firewalls</li><li>Active Directory</li><li>IDS/IPS</li><li>DNS</li><li>DHCP</li><li>VPN</li><li>SSL/TLS</li></ul></dd>
-              </div>
-              <div class="toolbox__group">
-                <dt>Programming</dt>
-                <dd><ul class="tags"><li>Python</li><li>Bash</li><li>C++</li><li>Java</li><li>SQL</li><li>PHP</li><li>JavaScript</li></ul></dd>
-              </div>
-              <div class="toolbox__group">
-                <dt>Cloud (AWS)</dt>
-                <dd><ul class="tags"><li>EC2</li><li>S3</li><li>IAM</li><li>VPC</li><li>CloudTrail</li></ul></dd>
-              </div>
-              <div class="toolbox__group">
-                <dt>Cryptography</dt>
-                <dd><ul class="tags"><li>AES</li><li>DES</li><li>MD5</li><li>SHA-1 / SHA-512</li><li>Base64</li><li>URL encoding</li></ul></dd>
-              </div>
-              <div class="toolbox__group">
-                <dt>Operating systems</dt>
-                <dd><ul class="tags"><li>Kali Linux</li><li>Ubuntu</li><li>Windows</li><li>Git</li></ul></dd>
-              </div>
-              <div class="toolbox__group">
-                <dt>Beyond the keyboard</dt>
-                <dd><ul class="tags tags--quiet"><li>Leadership</li><li>Team collaboration</li><li>Technical writing</li><li>Hardware prototyping</li><li>Raspberry Pi</li></ul></dd>
-              </div>
-            </dl>
+            <div class="skills__col">
+              <h3 class="skills__heading">Toolbox</h3>
+              <dl class="toolbox">
+                <div class="toolbox__group">
+                  <dt>Security tools</dt>
+                  <dd><ul class="tags"><li>Nmap</li><li>Burp Suite</li><li>Metasploit</li><li>Wireshark</li><li>Nessus</li><li>Acunetix</li><li>SQLmap</li><li>FFUF</li><li>Hydra</li></ul></dd>
+                </div>
+                <div class="toolbox__group">
+                  <dt>Networking and systems</dt>
+                  <dd><ul class="tags"><li>TCP/IP</li><li>Firewalls</li><li>Active Directory</li><li>IDS/IPS</li><li>DNS</li><li>DHCP</li><li>VPN</li><li>SSL/TLS</li></ul></dd>
+                </div>
+                <div class="toolbox__group">
+                  <dt>Programming</dt>
+                  <dd><ul class="tags"><li>Python</li><li>Bash</li><li>C++</li><li>Java</li><li>SQL</li><li>PHP</li><li>JavaScript</li></ul></dd>
+                </div>
+                <div class="toolbox__group">
+                  <dt>Cloud (AWS)</dt>
+                  <dd><ul class="tags"><li>EC2</li><li>S3</li><li>IAM</li><li>VPC</li><li>CloudTrail</li></ul></dd>
+                </div>
+                <div class="toolbox__group">
+                  <dt>Cryptography</dt>
+                  <dd><ul class="tags"><li>AES</li><li>DES</li><li>MD5</li><li>SHA-1 / SHA-512</li><li>Base64</li><li>URL encoding</li></ul></dd>
+                </div>
+                <div class="toolbox__group">
+                  <dt>Operating systems</dt>
+                  <dd><ul class="tags"><li>Kali Linux</li><li>Ubuntu</li><li>Windows</li><li>Git</li></ul></dd>
+                </div>
+                <div class="toolbox__group">
+                  <dt>Beyond the keyboard</dt>
+                  <dd><ul class="tags tags--quiet"><li>Leadership</li><li>Team collaboration</li><li>Technical writing</li><li>Hardware prototyping</li><li>Raspberry Pi</li></ul></dd>
+                </div>
+              </dl>
+            </div>
           </div>
         </div>
       </div>
@@ -351,47 +378,56 @@
          EDUCATION, CERTIFICATIONS AND TRAINING
          ================================================================ -->
     <section class="section" id="education" aria-labelledby="education-title">
-      <div class="container">
-        <h2 class="section__title" id="education-title">Education</h2>
+      <div class="container section__inner">
+        <header class="section__head">
+          <p class="section__port" aria-hidden="true">8080/tcp</p>
+          <h2 class="section__title" id="education-title">Education</h2>
+        </header>
 
-        <div class="edu">
+        <div class="section__body">
           <article class="degree">
-            <h3 class="degree__title">B.Sc. in Computer Science and Cybersecurity</h3>
-            <p class="degree__school">The Egyptian Russian University (ERU), Badr City, Egypt</p>
+            <div>
+              <h3 class="degree__title">B.Sc. in Computer Science and Cybersecurity</h3>
+              <p class="degree__school">The Egyptian Russian University (ERU), Badr City, Egypt</p>
+            </div>
             <dl class="degree__stats">
-              <div><dt>GPA</dt><dd>3.2 / 4.0</dd></div>
-              <div><dt>Expected graduation</dt><dd>2027</dd></div>
+              <div><dt>GPA</dt><dd>3.2<span>/4.0</span></dd></div>
+              <div><dt>Graduating</dt><dd>2027</dd></div>
             </dl>
           </article>
 
-          <div class="certs">
-            <h3 class="edu__heading">Certifications</h3>
-            <ul class="cert-list">
-              <li><span class="cert__name"><strong>CNSP</strong>, Certified Network Security Practitioner</span><span class="cert__issuer">The SecOps Group</span></li>
-              <li><span class="cert__name"><strong>Ethical Hacker</strong></span><span class="cert__issuer">Cisco Networking Academy</span></li>
-              <li><span class="cert__name"><strong>Network Technician</strong></span><span class="cert__issuer">Cisco Networking Academy</span></li>
-              <li><span class="cert__name"><strong>AWS Academy Graduate</strong>, Cloud Foundations</span><span class="cert__issuer">Amazon Web Services</span></li>
-            </ul>
-          </div>
-        </div>
+          <h3 class="edu__heading">Certifications</h3>
+          <ul class="certs">
+            <li class="cert"><span class="cert__name">CNSP</span><span class="cert__full">Certified Network Security Practitioner</span><span class="cert__issuer">The SecOps Group</span></li>
+            <li class="cert"><span class="cert__name">Ethical Hacker</span><span class="cert__issuer">Cisco Networking Academy</span></li>
+            <li class="cert"><span class="cert__name">Network Technician</span><span class="cert__issuer">Cisco Networking Academy</span></li>
+            <li class="cert"><span class="cert__name">AWS Academy Graduate</span><span class="cert__full">Cloud Foundations</span><span class="cert__issuer">Amazon Web Services</span></li>
+          </ul>
 
-        <h3 class="edu__heading edu__heading--spaced">Training paths</h3>
-        <div class="paths">
-          <div class="paths__group">
-            <h4 class="paths__platform">Hack The Box Academy</h4>
-            <ul class="path-list">
-              <li><span>Penetration Tester path (CPTS)</span><span class="badge badge--done">Completed</span></li>
-              <li><span>Web Penetration Tester path (CWES)</span><span class="badge badge--done">Completed</span></li>
-              <li><span>AI Red Teamer path</span><span class="badge badge--progress">In progress</span></li>
-            </ul>
-          </div>
-          <div class="paths__group">
-            <h4 class="paths__platform">TryHackMe</h4>
-            <ul class="path-list">
-              <li><span>Jr. Penetration Tester</span><span class="badge badge--done">Completed</span></li>
-              <li><span>Cyber Security 101</span><span class="badge badge--done">Completed</span></li>
-              <li><span>Pre Security</span><span class="badge badge--done">Completed</span></li>
-            </ul>
+          <h3 class="edu__heading">Training paths</h3>
+          <div class="paths">
+            <div class="paths__group">
+              <div class="paths__head">
+                <h4 class="paths__platform">Hack The Box Academy</h4>
+                <p class="paths__progress">2 of 3 completed</p>
+              </div>
+              <ul class="path-list">
+                <li><span>Penetration Tester path (CPTS)</span><span class="badge badge--done">Completed</span></li>
+                <li><span>Web Penetration Tester path (CWES)</span><span class="badge badge--done">Completed</span></li>
+                <li><span>AI Red Teamer path</span><span class="badge badge--progress">In progress</span></li>
+              </ul>
+            </div>
+            <div class="paths__group">
+              <div class="paths__head">
+                <h4 class="paths__platform">TryHackMe</h4>
+                <p class="paths__progress">3 of 3 completed</p>
+              </div>
+              <ul class="path-list">
+                <li><span>Jr. Penetration Tester</span><span class="badge badge--done">Completed</span></li>
+                <li><span>Cyber Security 101</span><span class="badge badge--done">Completed</span></li>
+                <li><span>Pre Security</span><span class="badge badge--done">Completed</span></li>
+              </ul>
+            </div>
           </div>
         </div>
       </div>
@@ -401,95 +437,110 @@
          CONTACT
          ================================================================ -->
     <section class="section" id="contact" aria-labelledby="contact-title">
-      <div class="container contact">
-        <div class="contact__info">
+      <div class="container section__inner">
+        <header class="section__head">
+          <p class="section__port" aria-hidden="true">25/tcp</p>
           <h2 class="section__title" id="contact-title">Contact</h2>
-          <p class="section__lead">Hiring for a security internship, or want to work together on a club event or training session? Send a message and I'll reply by email.</p>
+        </header>
 
-          <ul class="channels">
-            <li>
+        <div class="section__body contact">
+          <div class="contact__info">
+            <p class="section__lead">Hiring for a security internship, or want to work together on a club event or training session? Send a message and I'll reply by email.</p>
+
+            <a class="gmail-cta" data-gmail href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=abdelrahmanmalashhiccap71@gmail.com" target="_blank" rel="noopener noreferrer">
               <svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg>
-              <a href="mailto:abdelrahmanmalashhiccap71@gmail.com">abdelrahmanmalashhiccap71<wbr>@gmail.com</a>
-            </li>
-            <li>
-              <svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>
-              <a href="tel:+201062890247">+20 106 289 0247</a>
-            </li>
-            <li>
-              <svg class="icon" aria-hidden="true"><use href="#i-linkedin"/></svg>
-              <a href="https://www.linkedin.com/in/abdelrahman-mohamed-virus-b8b62a295/" target="_blank" rel="noopener noreferrer">linkedin.com/in/abdelrahman-mohamed-virus</a>
-            </li>
-            <li>
-              <svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>
-              <span>Cairo, Egypt</span>
-            </li>
-          </ul>
-        </div>
+              <span class="gmail-cta__text">
+                <span class="gmail-cta__label">Email me on Gmail</span>
+                <span class="gmail-cta__address">abdelrahmanmalashhiccap71<wbr>@gmail.com</span>
+              </span>
+              <svg class="icon gmail-cta__arrow" aria-hidden="true"><use href="#i-external"/></svg>
+            </a>
 
-        <!--
-          Contact form. Works out of the box by opening the visitor's email app.
-          To receive messages directly, set CONFIG.formEndpoint in main.js
-          (e.g. a free Formspree endpoint).
-        -->
-        <form class="form" id="contact-form" novalidate>
-          <div class="form__row">
+            <ul class="channels">
+              <li>
+                <svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>
+                <a href="tel:+201062890247">+20 106 289 0247</a>
+              </li>
+              <li>
+                <svg class="icon" aria-hidden="true"><use href="#i-linkedin"/></svg>
+                <a href="https://www.linkedin.com/in/abdelrahman-mohamed-virus-b8b62a295/" target="_blank" rel="noopener noreferrer">linkedin.com/in/abdelrahman-mohamed-virus</a>
+              </li>
+              <li>
+                <svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>
+                <span>Cairo, Egypt</span>
+              </li>
+            </ul>
+          </div>
+
+          <!--
+            Contact form. By default, "Send" opens Gmail in a new tab with the
+            message already written. To receive messages directly instead, set
+            CONFIG.formEndpoint in main.js (e.g. a free Formspree endpoint).
+          -->
+          <form class="form" id="contact-form" novalidate>
+            <div class="form__row">
+              <div class="field">
+                <label for="cf-name">Name</label>
+                <input id="cf-name" name="name" type="text" autocomplete="name" required minlength="2" maxlength="80" aria-describedby="cf-name-error">
+                <p class="field__error" id="cf-name-error"></p>
+              </div>
+              <div class="field">
+                <label for="cf-email">Your email</label>
+                <input id="cf-email" name="email" type="email" autocomplete="email" required maxlength="120" aria-describedby="cf-email-error">
+                <p class="field__error" id="cf-email-error"></p>
+              </div>
+            </div>
+
             <div class="field">
-              <label for="cf-name">Name</label>
-              <input id="cf-name" name="name" type="text" autocomplete="name" required minlength="2" maxlength="80" aria-describedby="cf-name-error">
-              <p class="field__error" id="cf-name-error"></p>
+              <label for="cf-topic">Topic</label>
+              <select id="cf-topic" name="topic" required aria-describedby="cf-topic-error">
+                <option value="">Choose a topic</option>
+                <option>Internship or job opportunity</option>
+                <option>Collaboration or club event</option>
+                <option>Training or talk</option>
+                <option>Something else</option>
+              </select>
+              <p class="field__error" id="cf-topic-error"></p>
             </div>
+
             <div class="field">
-              <label for="cf-email">Email</label>
-              <input id="cf-email" name="email" type="email" autocomplete="email" required maxlength="120" aria-describedby="cf-email-error">
-              <p class="field__error" id="cf-email-error"></p>
+              <label for="cf-message">Message</label>
+              <textarea id="cf-message" name="message" rows="6" required minlength="20" maxlength="2000" aria-describedby="cf-message-error cf-message-count"></textarea>
+              <div class="field__foot">
+                <p class="field__error" id="cf-message-error"></p>
+                <p class="field__count" id="cf-message-count">0 / 2000</p>
+              </div>
             </div>
-          </div>
 
-          <div class="field">
-            <label for="cf-topic">Topic</label>
-            <select id="cf-topic" name="topic" required aria-describedby="cf-topic-error">
-              <option value="">Choose a topic</option>
-              <option>Internship or job opportunity</option>
-              <option>Collaboration or club event</option>
-              <option>Training or talk</option>
-              <option>Something else</option>
-            </select>
-            <p class="field__error" id="cf-topic-error"></p>
-          </div>
-
-          <div class="field">
-            <label for="cf-message">Message</label>
-            <textarea id="cf-message" name="message" rows="6" required minlength="20" maxlength="2000" aria-describedby="cf-message-error cf-message-count"></textarea>
-            <div class="field__foot">
-              <p class="field__error" id="cf-message-error"></p>
-              <p class="field__count" id="cf-message-count">0 / 2000</p>
+            <!-- Honeypot: hidden from people, bots tend to fill it in -->
+            <div class="hp" aria-hidden="true">
+              <label for="cf-company">Company</label>
+              <input id="cf-company" name="company" type="text" tabindex="-1" autocomplete="off">
             </div>
-          </div>
 
-          <!-- Honeypot: hidden from people, bots tend to fill it in -->
-          <div class="hp" aria-hidden="true">
-            <label for="cf-company">Company</label>
-            <input id="cf-company" name="company" type="text" tabindex="-1" autocomplete="off">
-          </div>
-
-          <div class="form__foot">
-            <button class="btn btn--primary" type="submit" id="cf-submit">Send message</button>
+            <div class="form__foot">
+              <button class="btn btn--primary" type="submit" id="cf-submit">
+                <svg class="icon" aria-hidden="true"><use href="#i-send"/></svg>
+                <span>Send with Gmail</span>
+              </button>
+              <p class="form__note">Opens Gmail in a new tab with your message ready to send.</p>
+            </div>
             <p class="form__status" id="cf-status" role="status"></p>
-          </div>
-        </form>
+          </form>
+        </div>
       </div>
     </section>
-  </main>
 
-  <!-- ================================================================
-       FOOTER
-       ================================================================ -->
-  <footer class="site-footer">
-    <div class="container site-footer__inner">
-      <p>&copy; <span id="year">2026</span> Abdelrahman Mohamed</p>
-      <a href="#home">Back to top</a>
-    </div>
-  </footer>
+    <!-- ================================================================
+         FOOTER
+         ================================================================ -->
+    <footer class="site-footer">
+      <div class="container site-footer__inner">
+        <p>&copy; <span id="year">2026</span> Abdelrahman Mohamed</p>
+        <a href="#home">Back to top</a>
+      </div>
+    </footer>
+  </main>
 
   <script src="assets/js/main.js" defer></script>
 </body>

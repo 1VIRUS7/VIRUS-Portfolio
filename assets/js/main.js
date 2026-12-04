@@ -3,16 +3,16 @@
    Plain JavaScript, no dependencies.
 
    Contents
-   1.  Config            edit contact details and the form endpoint here
+   1.  Config            contact details, Gmail and the form endpoint
    2.  Project data      edit, add or remove projects here
    3.  Helpers
    4.  Theme toggle
-   5.  Header and mobile navigation
-   6.  Scroll spy (highlights the current section in the nav)
+   5.  Side rail (mobile drawer) and Cairo clock
+   6.  Scroll spy (highlights the current section in the rail)
    7.  Interactive terminal
-   8.  Projects: cards, filters and modal
-   9.  Animated skill bars
-   10. Contact form
+   8.  Projects: list, filters and modal
+   9.  Animated skill meters
+   10. Contact form (opens Gmail)
    11. Start-up
    ===================================================================== */
 (function () {
@@ -26,12 +26,25 @@
     handle: 'VIRUS',
     email: 'abdelrahmanmalashhiccap71@gmail.com',
     cvPath: 'assets/cv/Abdelrahman-Mohamed-CV.pdf',
+    timeZone: 'Africa/Cairo',
 
-    // Leave empty to send messages through the visitor's email app (mailto).
-    // To receive messages directly, create a free form at https://formspree.io
-    // and paste its endpoint, e.g. 'https://formspree.io/f/abcdwxyz'.
+    // Leave empty: "Send with Gmail" opens Gmail with the message ready.
+    // To receive messages directly instead, create a free form at
+    // https://formspree.io and paste its endpoint here.
     formEndpoint: ''
   };
+
+  /**
+   * Build a Gmail "compose" link. Opens Gmail in the browser (or the
+   * Gmail app on phones) with the recipient, subject and body filled in.
+   */
+  function gmailLink({ to = CONFIG.email, subject = '', body = '' } = {}) {
+    // encodeURIComponent (not URLSearchParams) so spaces become %20, not "+"
+    let url = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(to);
+    if (subject) url += '&su=' + encodeURIComponent(subject);
+    if (body) url += '&body=' + encodeURIComponent(body);
+    return url;
+  }
 
   // Sections the terminal and the scroll spy know about (must match section ids)
   const SECTIONS = ['about', 'experience', 'projects', 'skills', 'education', 'contact'];
@@ -39,7 +52,7 @@
 
   /* -------------------------------------------------------------------
      2. Project data
-     Each project becomes a card and a details modal.
+     Each project becomes a row in the list and a details modal.
        category: 'security' | 'development' | 'ai'  (matches the filter buttons)
        links:    optional, e.g. [{ label: 'View on GitHub', href: 'https://github.com/...' }]
      ------------------------------------------------------------------- */
@@ -156,7 +169,7 @@
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, reducedMotion.matches ? 0 : ms));
 
-  // Escape text before putting it into HTML strings (never trust content blindly)
+  // Escape text before putting it into HTML strings
   const escapeHTML = (value) => String(value).replace(/[&<>"']/g, (ch) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[ch]));
@@ -169,14 +182,24 @@
 
   const statusClass = (status) => (/progress|ongoing/i.test(status) ? 'badge--progress' : 'badge--done');
 
+  /** Open a URL in a new tab. Returns false if the browser blocked it. */
+  function openInNewTab(url) {
+    // ('noopener' as a window feature would make window.open return null,
+    //  so cut the opener link by hand instead)
+    const win = window.open(url, '_blank');
+    if (!win) return false;
+    try { win.opener = null; } catch (e) { /* ignore */ }
+    return true;
+  }
+
   /**
-   * Scroll to a section and move keyboard focus to it, so screen reader
-   * and keyboard users land where the page scrolled to.
+   * Scroll to a section and move keyboard focus to it, so keyboard and
+   * screen reader users land where the page scrolled to.
    */
   function goToSection(id) {
     const target = document.getElementById(id);
     if (!target) return;
-    closeMenu();
+    closeRail();
     target.scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'start' });
     target.setAttribute('tabindex', '-1');
     target.focus({ preventScroll: true });
@@ -185,103 +208,96 @@
 
 
   /* -------------------------------------------------------------------
-     4. Theme toggle (dark is the default; the choice is remembered)
+     4. Theme toggle (dark by default; the choice is remembered)
+     There are two toggles: one in the rail, one in the mobile top bar.
      ------------------------------------------------------------------- */
   const root = document.documentElement;
-  const themeToggle = $('#theme-toggle');
+  const currentTheme = () => root.getAttribute('data-theme') || 'dark';
 
   function setTheme(theme) {
     root.setAttribute('data-theme', theme);
     storage.set('theme', theme);
     const next = theme === 'dark' ? 'light' : 'dark';
-    themeToggle.setAttribute('aria-label', 'Switch to ' + next + ' theme');
-    $$('meta[name="theme-color"]').forEach((meta) => {
-      meta.setAttribute('content', theme === 'dark' ? '#0C1726' : '#EDF1F6');
-    });
+    $$('[data-theme-toggle]').forEach((btn) => btn.setAttribute('aria-label', 'Switch to ' + next + ' theme'));
+    const meta = $('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#0A1220' : '#F2F5F9');
   }
-
-  const currentTheme = () => root.getAttribute('data-theme') || 'dark';
 
   function initTheme() {
     setTheme(currentTheme());
-    themeToggle.addEventListener('click', () => {
-      setTheme(currentTheme() === 'dark' ? 'light' : 'dark');
+    $$('[data-theme-toggle]').forEach((btn) => {
+      btn.addEventListener('click', () => setTheme(currentTheme() === 'dark' ? 'light' : 'dark'));
     });
   }
 
 
   /* -------------------------------------------------------------------
-     5. Header and mobile navigation
+     5. Side rail: fixed on desktop, slide-in drawer on smaller screens
      ------------------------------------------------------------------- */
-  const header = $('#site-header');
-  const nav = $('#primary-nav');
-  const navToggle = $('#nav-toggle');
+  const rail = $('#rail');
+  const railToggle = $('#rail-toggle');
+  const scrim = $('#scrim');
+  const desktop = window.matchMedia('(min-width: 1100px)');
 
-  function openMenu() {
-    nav.classList.add('is-open');
-    navToggle.setAttribute('aria-expanded', 'true');
-    navToggle.setAttribute('aria-label', 'Close menu');
+  function openRail() {
+    rail.classList.add('is-open');
+    scrim.hidden = false;
+    railToggle.setAttribute('aria-expanded', 'true');
+    railToggle.setAttribute('aria-label', 'Close menu');
     document.body.classList.add('is-locked');
+    const first = $('.port', rail);
+    if (first) first.focus({ preventScroll: true });
   }
 
-  function closeMenu() {
-    if (!nav.classList.contains('is-open')) return;
-    nav.classList.remove('is-open');
-    navToggle.setAttribute('aria-expanded', 'false');
-    navToggle.setAttribute('aria-label', 'Open menu');
+  function closeRail() {
+    if (!rail.classList.contains('is-open')) return;
+    rail.classList.remove('is-open');
+    scrim.hidden = true;
+    railToggle.setAttribute('aria-expanded', 'false');
+    railToggle.setAttribute('aria-label', 'Open menu');
     document.body.classList.remove('is-locked');
   }
 
-  function initHeader() {
-    // Show a border under the header once the page has scrolled
-    let ticking = false;
-    const onScroll = () => {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(() => {
-        header.classList.toggle('is-scrolled', window.scrollY > 8);
-        ticking = false;
-      });
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-
-    navToggle.addEventListener('click', () => {
-      nav.classList.contains('is-open') ? closeMenu() : openMenu();
+  function initRail() {
+    railToggle.addEventListener('click', () => {
+      rail.classList.contains('is-open') ? closeRail() : openRail();
     });
-
-    // Close the menu after choosing a link, pressing Esc, or widening the window
-    $$('.nav__link').forEach((link) => link.addEventListener('click', closeMenu));
+    scrim.addEventListener('click', closeRail);
+    $$('a[href^="#"]', rail).forEach((link) => link.addEventListener('click', closeRail));
     document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && nav.classList.contains('is-open')) {
-        closeMenu();
-        navToggle.focus();
+      if (event.key === 'Escape' && rail.classList.contains('is-open')) {
+        closeRail();
+        railToggle.focus();
       }
     });
-    window.matchMedia('(min-width: 961px)').addEventListener('change', (mq) => {
-      if (mq.matches) closeMenu();
-    });
+    desktop.addEventListener('change', (mq) => { if (mq.matches) closeRail(); });
+  }
+
+  // Live local time in Cairo, so visitors in other time zones know when to expect a reply
+  function initClock() {
+    const el = $('#local-time');
+    if (!el) return;
+    const format = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: CONFIG.timeZone });
+    const tick = () => { el.textContent = format.format(new Date()); };
+    tick();
+    setInterval(tick, 30000);
   }
 
 
   /* -------------------------------------------------------------------
-     6. Scroll spy
-     Marks the nav link of the section in the middle of the viewport.
+     6. Scroll spy: marks the rail link of the section mid-screen
      ------------------------------------------------------------------- */
   function initScrollSpy() {
     if (!('IntersectionObserver' in window)) return;
-    const links = $$('.nav__link');
+    const links = $$('.port');
     const setCurrent = (id) => {
       links.forEach((link) => {
         if (link.getAttribute('href') === '#' + id) link.setAttribute('aria-current', 'true');
         else link.removeAttribute('aria-current');
       });
     };
-
     const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) setCurrent(entry.target.id);
-      });
+      entries.forEach((entry) => { if (entry.isIntersecting) setCurrent(entry.target.id); });
     }, { rootMargin: '-45% 0px -50% 0px' });
 
     ['home'].concat(SECTIONS).forEach((id) => {
@@ -293,7 +309,7 @@
 
   /* -------------------------------------------------------------------
      7. Interactive terminal
-     Plays an nmap-style "scan" of the portfolio on load. Each open
+     Plays an nmap-style scan of the portfolio on load. Each open
      "service" is a section; selecting it scrolls there. Afterwards the
      prompt accepts commands (type help).
      ------------------------------------------------------------------- */
@@ -310,14 +326,14 @@
   // Port map shown in the scan (sorted by port, like real nmap output)
   const SERVICES = [
     { port: '22/tcp', service: 'about', version: 'CS & Cybersecurity, ERU' },
-    { port: '25/tcp', service: 'contact', version: 'accepting mail' },
+    { port: '25/tcp', service: 'contact', version: 'accepting mail (Gmail)' },
     { port: '80/tcp', service: 'experience', version: 'President, ERU CyberSec Club' },
     { port: '443/tcp', service: 'projects', version: PROJECTS.length + ' projects with details' },
     { port: '1337/tcp', service: 'skills', version: 'Burp, Nmap, Metasploit, Python' },
     { port: '8080/tcp', service: 'education', version: 'B.Sc. 2027, CNSP, CPTS path' }
   ];
 
-  const COMMANDS = ['help', 'whoami', 'ls', 'cd', 'nmap', 'cv', 'theme', 'clear', 'email', 'echo', 'date'];
+  const COMMANDS = ['help', 'whoami', 'ls', 'cd', 'nmap', 'cv', 'email', 'theme', 'clear', 'echo', 'date'];
 
   /** Print one line. parts: a string, or an array of [text, className] pairs. */
   function print(parts, className) {
@@ -325,7 +341,7 @@
     if (className) line.className = className;
     (Array.isArray(parts) ? parts : [[parts]]).forEach(([text, cls]) => {
       const span = document.createElement('span');
-      span.textContent = text;            // textContent: user input can never inject HTML
+      span.textContent = text;            // textContent: typed input can never inject HTML
       if (cls) span.className = cls;
       line.appendChild(span);
     });
@@ -333,12 +349,8 @@
     scrollTerminal();
     return line;
   }
-
   const blank = () => print(' ');
-
-  function scrollTerminal() {
-    terminal.body.scrollTop = terminal.body.scrollHeight;
-  }
+  function scrollTerminal() { terminal.body.scrollTop = terminal.body.scrollHeight; }
 
   /** Echo a command after the prompt, optionally typed out character by character. */
   async function echoCommand(command, typed) {
@@ -346,11 +358,7 @@
     const cmd = document.createElement('span');
     cmd.className = 't-cmd';
     line.appendChild(cmd);
-
-    if (!typed || reducedMotion.matches) {
-      cmd.textContent = command;
-      return;
-    }
+    if (!typed || reducedMotion.matches) { cmd.textContent = command; return; }
     const caret = document.createElement('span');
     caret.className = 't-caret';
     line.appendChild(caret);
@@ -414,18 +422,17 @@
   }
 
   function printHelp() {
-    const rows = [
+    [
       ['help', 'show this list'],
       ['whoami', 'who is behind the handle'],
       ['ls', 'list the sections of this site'],
       ['cd <section>', 'jump to a section, e.g. cd projects'],
       ['nmap', 'run the scan again'],
       ['cv', 'download my CV (PDF)'],
-      ['email', 'show my email address'],
+      ['email', 'write to me in Gmail'],
       ['theme [dark|light]', 'switch the colour theme'],
       ['clear', 'clear the screen']
-    ];
-    rows.forEach(([cmd, desc]) => print([[cmd.padEnd(20, ' '), 't-ok'], [desc, 't-dim']]));
+    ].forEach(([cmd, desc]) => print([[cmd.padEnd(20, ' '), 't-ok'], [desc, 't-dim']]));
   }
 
   function downloadCV() {
@@ -505,8 +512,9 @@
 
       case 'email':
       case 'mail':
-        print([['Email: '], [CONFIG.email, 't-ok']]);
-        print('Or use the contact form: cd contact', 't-dim');
+        print([['To: '], [CONFIG.email, 't-ok']]);
+        if (openInNewTab(gmailLink())) print('Opened Gmail in a new tab.', 't-dim');
+        else print('Your browser blocked the new tab. Use the Gmail link in the Contact section.', 't-dim');
         break;
 
       case 'theme': {
@@ -546,8 +554,7 @@
   function complete(value) {
     const parts = value.split(/\s+/);
     if (parts.length === 1) {
-      const pool = COMMANDS.concat(SECTIONS);
-      const matches = pool.filter((word) => word.startsWith(parts[0].toLowerCase()));
+      const matches = COMMANDS.concat(SECTIONS).filter((word) => word.startsWith(parts[0].toLowerCase()));
       return matches.length === 1 ? matches[0] + ' ' : value;
     }
     if (parts.length === 2 && /^(cd|open)$/i.test(parts[0])) {
@@ -560,13 +567,10 @@
   function initTerminal() {
     if (!terminal.body) return;
 
-    // Clicking anywhere in the terminal focuses the prompt (but not when selecting text)
+    // Clicking a scan row jumps to its section; anywhere else focuses the prompt
     terminal.body.addEventListener('click', (event) => {
       const row = event.target.closest('.t-row');
-      if (row) {
-        goToSection(row.dataset.target);
-        return;
-      }
+      if (row) { goToSection(row.dataset.target); return; }
       if (!terminal.busy && !window.getSelection().toString()) {
         terminal.input.focus({ preventScroll: true });
       }
@@ -583,7 +587,7 @@
       scrollTerminal();
     });
 
-    // History (arrow keys), tab completion, Ctrl+L to clear
+    // History (arrow keys), Tab completion, Ctrl+L to clear
     terminal.input.addEventListener('keydown', (event) => {
       const { history } = terminal;
       if (event.key === 'ArrowUp' && history.length) {
@@ -595,7 +599,7 @@
         terminal.historyIndex = Math.min(history.length, terminal.historyIndex + 1);
         terminal.input.value = history[terminal.historyIndex] || '';
       } else if (event.key === 'Tab' && terminal.input.value.trim()) {
-        event.preventDefault();      // only hijack Tab when there is something to complete
+        event.preventDefault();      // only take over Tab when there is something to complete
         terminal.input.value = complete(terminal.input.value);
       } else if (event.key === 'l' && event.ctrlKey) {
         event.preventDefault();
@@ -608,46 +612,47 @@
 
 
   /* -------------------------------------------------------------------
-     8. Projects: cards, filters and modal
+     8. Projects: list, filters and modal
      ------------------------------------------------------------------- */
-  const grid = $('#project-grid');
+  const list = $('#project-list');
   const countLabel = $('#project-count');
   const modal = $('#project-modal');
   let lastOpener = null;
 
   function renderProjects() {
-    grid.innerHTML = PROJECTS.map((p) => `
-      <article class="project" data-category="${escapeHTML(p.category)}">
-        <div class="project__top">
-          <span>${escapeHTML(CATEGORY_LABELS[p.category] || p.category)}</span>
-          <span class="badge ${statusClass(p.status)}">${escapeHTML(p.status)}</span>
-        </div>
-        <h3 class="project__title">
-          <button class="project__open" type="button" data-id="${escapeHTML(p.id)}" aria-haspopup="dialog">${escapeHTML(p.title)}</button>
-        </h3>
-        <p class="project__summary">${escapeHTML(p.summary)}</p>
-        <ul class="tags" aria-label="Topics">${p.tags.map((t) => `<li>${escapeHTML(t)}</li>`).join('')}</ul>
-        <span class="project__more" aria-hidden="true">View details</span>
-      </article>`).join('');
+    list.innerHTML = PROJECTS.map((p) => `
+      <li data-category="${escapeHTML(p.category)}">
+        <button class="finding" type="button" data-id="${escapeHTML(p.id)}" data-cat="${escapeHTML(p.category)}" aria-haspopup="dialog">
+          <span class="finding__main">
+            <span class="finding__title">${escapeHTML(p.title)}</span>
+            <span class="finding__summary">${escapeHTML(p.summary)}</span>
+          </span>
+          <span class="finding__meta">
+            <span class="finding__type">${escapeHTML(CATEGORY_LABELS[p.category] || p.category)}</span>
+            <span class="badge ${statusClass(p.status)}">${escapeHTML(p.status)}</span>
+          </span>
+          <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
+        </button>
+      </li>`).join('');
     updateCount(PROJECTS.length);
   }
 
   function updateCount(visible) {
     countLabel.textContent = visible === PROJECTS.length
-      ? 'Showing all ' + PROJECTS.length + ' projects'
-      : 'Showing ' + visible + ' of ' + PROJECTS.length + ' projects';
+      ? PROJECTS.length + ' projects'
+      : visible + ' of ' + PROJECTS.length + ' projects';
   }
 
   function applyFilter(filter) {
     let visible = 0;
-    $$('.project', grid).forEach((card) => {
-      const show = filter === 'all' || card.dataset.category === filter;
-      card.hidden = !show;
-      card.classList.remove('is-entering');
+    $$('li[data-category]', list).forEach((row) => {
+      const show = filter === 'all' || row.dataset.category === filter;
+      row.hidden = !show;
+      row.classList.remove('is-entering');
       if (show) {
         visible += 1;
-        void card.offsetWidth;            // restart the entrance animation
-        card.classList.add('is-entering');
+        void row.offsetWidth;            // restart the entrance animation
+        row.classList.add('is-entering');
       }
     });
     updateCount(visible);
@@ -658,6 +663,7 @@
     if (!p) return;
     lastOpener = opener || null;
 
+    modal.dataset.cat = p.category;     // colours the modal's top strip by category
     $('#modal-meta').innerHTML = `
       <span>${escapeHTML(CATEGORY_LABELS[p.category] || p.category)}</span>
       <span>${escapeHTML(p.role)}</span>
@@ -688,7 +694,7 @@
       </section>` : ''}`;
 
     if (typeof modal.showModal === 'function') modal.showModal();
-    else modal.setAttribute('open', '');   // very old browsers
+    else modal.setAttribute('open', '');
     document.body.classList.add('is-locked');
     $('.modal__body', modal).scrollTop = 0;
   }
@@ -701,7 +707,6 @@
   function initProjects() {
     renderProjects();
 
-    // Filters
     $$('.filter').forEach((button) => {
       button.addEventListener('click', () => {
         $$('.filter').forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
@@ -709,12 +714,9 @@
       });
     });
 
-    // Open from a card (event delegation: one listener for all cards)
-    grid.addEventListener('click', (event) => {
-      const card = event.target.closest('.project');
-      if (!card) return;
-      const button = $('.project__open', card);
-      openProject(button.dataset.id, button);
+    list.addEventListener('click', (event) => {
+      const button = event.target.closest('.finding');
+      if (button) openProject(button.dataset.id, button);
     });
 
     // Close: the X button, a click on the backdrop, or Esc (native)
@@ -729,43 +731,46 @@
 
 
   /* -------------------------------------------------------------------
-     9. Animated skill bars
-     Each bar fills to its data-level when it first scrolls into view.
+     9. Animated skill meters
+     Builds 10 cells per meter; data-level of them light up, one after
+     another, when the meter first scrolls into view.
      ------------------------------------------------------------------- */
-  function initSkillBars() {
-    const bars = $$('.bar');
-    bars.forEach((bar) => {
-      const level = Math.max(0, Math.min(100, Number(bar.dataset.level) || 0));
-      bar.style.setProperty('--level', level + '%');
-      const track = $('.bar__track', bar);
-      track.setAttribute('role', 'img');
-      track.setAttribute('aria-label', $('.bar__value', bar).textContent);
+  function initMeters() {
+    const meters = $$('.meter');
+    meters.forEach((meter) => {
+      const level = Math.max(0, Math.min(10, Number(meter.dataset.level) || 0));
+      const cells = document.createElement('span');
+      cells.className = 'meter__cells';
+      cells.setAttribute('role', 'img');
+      cells.setAttribute('aria-label', $('.meter__value', meter).textContent + ', ' + level + ' out of 10');
+      for (let i = 0; i < 10; i += 1) {
+        const cell = document.createElement('i');
+        cell.style.setProperty('--i', i);
+        if (i < level) cell.className = 'is-on';
+        cells.appendChild(cell);
+      }
+      meter.appendChild(cells);
     });
 
     if (!('IntersectionObserver' in window) || reducedMotion.matches) {
-      bars.forEach((bar) => bar.classList.add('is-visible'));
+      meters.forEach((m) => m.classList.add('is-visible'));
       return;
     }
-
     const observer = new IntersectionObserver((entries, obs) => {
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
-        const bar = entry.target;
-        const index = bars.indexOf(bar) % 8;              // small stagger within a group
-        bar.querySelector('.bar__fill').style.transitionDelay = (index * 70) + 'ms';
-        bar.classList.add('is-visible');
-        obs.unobserve(bar);
+        entry.target.classList.add('is-visible');
+        obs.unobserve(entry.target);
       });
     }, { threshold: 0.6 });
-
-    bars.forEach((bar) => observer.observe(bar));
+    meters.forEach((m) => observer.observe(m));
   }
 
 
   /* -------------------------------------------------------------------
      10. Contact form
-     Client-side validation with inline messages. Sends to
-     CONFIG.formEndpoint if set; otherwise opens the visitor's email app.
+     Validates inline, then opens Gmail in a new tab with the message
+     already written (or posts to CONFIG.formEndpoint if one is set).
      ------------------------------------------------------------------- */
   const form = $('#contact-form');
 
@@ -802,9 +807,10 @@
     return !message;
   }
 
-  function setStatus(text, type) {
+  /** Show a status line. html=true only for trusted, built-in markup. */
+  function setStatus(text, type, html) {
     const status = $('#cf-status');
-    status.textContent = text;
+    if (html) status.innerHTML = text; else status.textContent = text;
     status.className = 'form__status' + (type ? ' is-' + type : '');
   }
 
@@ -814,8 +820,8 @@
     const message = $('#cf-message');
     const counter = $('#cf-message-count');
     const submit = $('#cf-submit');
+    const submitLabel = $('span', submit);
 
-    // Live character counter
     const updateCounter = () => {
       const length = message.value.length;
       counter.textContent = length + ' / 2000';
@@ -824,7 +830,6 @@
     message.addEventListener('input', updateCounter);
     updateCounter();
 
-    // Validate on blur once the visitor has typed; re-check live after an error
     fields.forEach((field) => {
       field.addEventListener('blur', () => { if (field.value.trim()) validateField(field); });
       field.addEventListener('input', () => { if (field.getAttribute('aria-invalid')) validateField(field); });
@@ -836,12 +841,7 @@
       setStatus('');
 
       // Honeypot filled in: almost certainly a bot. Pretend it worked.
-      if ($('#cf-company').value) {
-        form.reset();
-        updateCounter();
-        setStatus('Message sent.', 'success');
-        return;
-      }
+      if ($('#cf-company').value) { form.reset(); updateCounter(); return; }
 
       const invalid = fields.filter((field) => !validateField(field));
       if (invalid.length) {
@@ -852,36 +852,40 @@
 
       const data = Object.fromEntries(fields.map((f) => [f.name, f.value.trim()]));
 
-      // Option A: post to a form service such as Formspree
-      if (CONFIG.formEndpoint) {
-        submit.disabled = true;
-        submit.textContent = 'Sending…';
-        try {
-          const response = await fetch(CONFIG.formEndpoint, {
-            method: 'POST',
-            headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
-            body: JSON.stringify(data)
-          });
-          if (!response.ok) throw new Error('HTTP ' + response.status);
-          form.reset();
-          updateCounter();
-          setStatus('Message sent. I’ll reply to ' + data.email + ' soon.', 'success');
-        } catch (error) {
-          setStatus('Your message wasn’t sent. Check your connection and try again, or email ' + CONFIG.email + '.', 'error');
-        } finally {
-          submit.disabled = false;
-          submit.textContent = 'Send message';
+      // Default: open Gmail with everything filled in. This runs before any
+      // await, so the browser treats the new tab as a response to the click.
+      if (!CONFIG.formEndpoint) {
+        const url = gmailLink({
+          subject: '[Portfolio] ' + data.topic + ' from ' + data.name,
+          body: data.message + '\n\n' + data.name + '\n' + data.email
+        });
+        if (openInNewTab(url)) {
+          setStatus('Gmail opened in a new tab with your message ready. Press Send there to deliver it.', 'success');
+        } else {
+          setStatus('Your browser blocked the new tab. <a href="' + escapeHTML(url) + '" target="_blank" rel="noopener noreferrer">Open Gmail with your message</a>.', 'error', true);
         }
         return;
       }
 
-      // Option B (default): open the visitor's email app with everything filled in
-      const subject = '[Portfolio] ' + data.topic + ' from ' + data.name;
-      const body = data.message + '\n\n' + data.name + '\n' + data.email;
-      window.location.href = 'mailto:' + CONFIG.email +
-        '?subject=' + encodeURIComponent(subject) +
-        '&body=' + encodeURIComponent(body);
-      setStatus('Your email app should open with the message ready. Press send there to deliver it.', 'success');
+      // Optional: post to a form service such as Formspree
+      submit.disabled = true;
+      submitLabel.textContent = 'Sending…';
+      try {
+        const response = await fetch(CONFIG.formEndpoint, {
+          method: 'POST',
+          headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        form.reset();
+        updateCounter();
+        setStatus('Message sent. I’ll reply to ' + data.email + ' soon.', 'success');
+      } catch (error) {
+        setStatus('Your message wasn’t sent. Check your connection and try again, or email ' + CONFIG.email + '.', 'error');
+      } finally {
+        submit.disabled = false;
+        submitLabel.textContent = 'Send with Gmail';
+      }
     });
   }
 
@@ -893,11 +897,15 @@
     const year = $('#year');
     if (year) year.textContent = new Date().getFullYear();
 
+    // Every [data-gmail] link opens Gmail compose addressed to me
+    $$('[data-gmail]').forEach((a) => { a.href = gmailLink(); });
+
     initTheme();
-    initHeader();
+    initRail();
+    initClock();
     initScrollSpy();
     initProjects();
-    initSkillBars();
+    initMeters();
     initContactForm();
     initTerminal();
   }
