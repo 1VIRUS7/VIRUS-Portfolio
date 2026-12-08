@@ -37,7 +37,7 @@ portfolio/
 | --- | --- |
 | Email, CV path, contact form endpoint | `CONFIG` at the top of `assets/js/main.js` |
 | Projects (cards and modal content, links) | `PROJECTS` in `assets/js/main.js` |
-| Digital Forensics activities (Activity 1 done, 2 to 4 "Coming soon") | `df-*` entries at the top of `PROJECTS`; files in `assets/coursework/digital-forensics/activity-N/` |
+| Digital Forensics activities (Activity 1 done, 2 to 4 "Coming soon") | `#forensics` section in `index.html` (progress bar + one `.activity` per activity); files in `assets/coursework/digital-forensics/activity-N/` |
 | Terminal scan lines | `SERVICES` in `assets/js/main.js` |
 | Skill meter levels | `data-level` on each `.meter` in `index.html` (0 to 10) |
 | Colours for dark and light themes | `:root` / `[data-theme="light"]` in `assets/css/style.css` |

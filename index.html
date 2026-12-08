@@ -80,6 +80,7 @@
         <li><a class="port" href="#about"><span class="port__num" aria-hidden="true">22</span><span class="port__name">About</span></a></li>
         <li><a class="port" href="#experience"><span class="port__num" aria-hidden="true">80</span><span class="port__name">Experience</span></a></li>
         <li><a class="port" href="#projects"><span class="port__num" aria-hidden="true">443</span><span class="port__name">Projects</span></a></li>
+        <li><a class="port" href="#forensics"><span class="port__num" aria-hidden="true">4n6</span><span class="port__name">Forensics</span></a></li>
         <li><a class="port" href="#skills"><span class="port__num" aria-hidden="true">1337</span><span class="port__name">Skills</span></a></li>
         <li><a class="port" href="#education"><span class="port__num" aria-hidden="true">8080</span><span class="port__name">Education</span></a></li>
         <li><a class="port" href="#contact"><span class="port__num" aria-hidden="true">25</span><span class="port__name">Contact</span></a></li>
@@ -267,7 +268,6 @@
             <div class="filters" role="group" aria-label="Filter projects">
               <button class="filter" type="button" data-filter="all" aria-pressed="true">All</button>
               <button class="filter" type="button" data-filter="security" aria-pressed="false">Security</button>
-              <button class="filter" type="button" data-filter="forensics" aria-pressed="false">Digital forensics</button>
               <button class="filter" type="button" data-filter="development" aria-pressed="false">Development</button>
               <button class="filter" type="button" data-filter="ai" aria-pressed="false">AI &amp; data</button>
             </div>
@@ -296,6 +296,143 @@
         <div class="modal__body" id="modal-body"></div>
       </div>
     </dialog>
+
+    <!-- ================================================================
+         DIGITAL FORENSICS COURSE ACTIVITIES
+         To finish an activity: change its badge to badge--done "Completed",
+         remove activity--soon, replace "Planned deliverables" and add its
+         files under assets/coursework/digital-forensics/activity-N/.
+         ================================================================ -->
+    <section class="section" id="forensics" aria-labelledby="forensics-title">
+      <div class="container section__inner">
+        <header class="section__head">
+          <p class="section__port" aria-hidden="true">4n6/tcp</p>
+          <h2 class="section__title" id="forensics-title">Digital Forensics</h2>
+        </header>
+
+        <div class="section__body">
+          <p class="section__lead">Four practical activities from my Digital Forensics course: workforce competencies, lab design, a real incident investigation and secure media sanitization. Each one is published here with its report and presentation.</p>
+
+          <div class="course-progress" aria-label="Course progress">
+            <div class="course-progress__meter" role="img" aria-label="1 of 4 activities completed, 20% of the grade">
+              <span class="is-done" style="flex: 20"></span><span style="flex: 25"></span><span style="flex: 30"></span><span style="flex: 25"></span>
+            </div>
+            <p class="course-progress__text"><strong>1 of 4</strong> activities completed <span aria-hidden="true">·</span> 20% of 100% delivered</p>
+          </div>
+
+          <article class="activity" id="activity-1" aria-labelledby="activity-1-title">
+            <header class="activity__head">
+              <p class="activity__kicker">Activity 01 <span aria-hidden="true">·</span> 20% of the grade</p>
+              <span class="badge badge--done">Completed</span>
+            </header>
+            <h3 class="activity__title" id="activity-1-title">Digital forensics workforce analysis (NICE Framework)</h3>
+            <p class="activity__objective">Analyzed the NIST NICE Workforce Framework (Components v2.2.0) to find the official work roles behind digital forensics and what they require. I mapped Digital Forensics (PD-WRL-002), Digital Evidence Analysis (IN-WRL-002) and Cybercrime Investigation (IN-WRL-001) to 277 verbatim Knowledge, Skill and Task statements, and built a competency gap analysis.</p>
+            <div class="activity__grid">
+              <div>
+                <h4 class="activity__label">What I found</h4>
+                <ul class="modal__list">
+                  <li>Digital Forensics and Digital Evidence Analysis share 135 statements: the same technical job, aimed at defence or at court.</li>
+                  <li>46 statements are common to all three roles. Together they form the entry-level core: evidence handling, integrity, law and OS foundations.</li>
+                  <li>The biggest gaps for a new graduate are hands-on acquisition and analysis, and legal admissibility.</li>
+                </ul>
+                <ul class="tags tags--quiet activity__tags">
+                  <li>NICE Framework</li><li>NIST SP 800-181</li><li>KST mapping</li><li>Chain of custody</li>
+                </ul>
+              </div>
+              <div>
+                <h4 class="activity__label">Files</h4>
+                <ul class="files">
+                  <li><a class="file" href="assets/coursework/digital-forensics/activity-1/report.pdf" target="_blank" rel="noopener noreferrer"><span class="file__type">PDF</span><span class="file__name">Technical report<span class="file__meta">7 pages + cover</span></span><svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></li>
+                  <li><a class="file" href="assets/coursework/digital-forensics/activity-1/slides.pdf" target="_blank" rel="noopener noreferrer"><span class="file__type">PDF</span><span class="file__name">Presentation<span class="file__meta">10 slides</span></span><svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></li>
+                  <li><a class="file" href="assets/coursework/digital-forensics/activity-1/slides.pptx" download><span class="file__type">PPTX</span><span class="file__name">Presentation<span class="file__meta">PowerPoint</span></span><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg></a></li>
+                  <li><a class="file" href="assets/coursework/digital-forensics/activity-1/report.docx" download><span class="file__type">DOCX</span><span class="file__name">Technical report<span class="file__meta">Word</span></span><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg></a></li>
+                  <li><a class="file" href="assets/coursework/digital-forensics/activity-1/kst-matrix.xlsx" download><span class="file__type">XLSX</span><span class="file__name">KST competency matrix<span class="file__meta">Excel, 6 sheets</span></span><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg></a></li>
+                </ul>
+              </div>
+            </div>
+            <details class="activity__preview">
+              <summary>Preview the slides</summary>
+              <iframe src="assets/coursework/digital-forensics/activity-1/slides.pdf#view=FitH" title="Activity 1 slides (PDF)" loading="lazy"></iframe>
+            </details>
+          </article>
+
+          <article class="activity activity--soon" id="activity-2" aria-labelledby="activity-2-title">
+            <header class="activity__head">
+              <p class="activity__kicker">Activity 02 <span aria-hidden="true">·</span> 25% of the grade</p>
+              <span class="badge badge--planned">Coming soon</span>
+            </header>
+            <h3 class="activity__title" id="activity-2-title">Digital forensics laboratory instruction</h3>
+            <p class="activity__objective">Design and develop a comprehensive laboratory instruction for a selected digital forensics investigation, including the laboratory environment, required tools, evidence handling procedures, step-by-step implementation and verification of results.</p>
+            <div class="activity__grid">
+              <div>
+                <h4 class="activity__label">Planned deliverables</h4>
+                <ul class="modal__list">
+                <li>Laboratory instruction manual with scenario and investigation objectives</li>
+                <li>Hardware and software requirements, and a lab architecture or workflow diagram</li>
+                <li>Step-by-step technical procedures with screenshots and command outputs</li>
+                <li>Forensic examination results, verification and troubleshooting notes</li>
+                <li>Evidence of peer testing and a short demonstration of the lab</li>
+                </ul>
+              </div>
+              <div>
+                <h4 class="activity__label">Files</h4>
+                <p class="activity__empty">The report and presentation will be published here when this activity is done.</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="activity activity--soon" id="activity-3" aria-labelledby="activity-3-title">
+            <header class="activity__head">
+              <p class="activity__kicker">Activity 03 <span aria-hidden="true">·</span> 30% of the grade</p>
+              <span class="badge badge--planned">Coming soon</span>
+            </header>
+            <h3 class="activity__title" id="activity-3-title">Investigation of the 6th of October District advertising incident</h3>
+            <p class="activity__objective">Investigate the reported incident involving advertisements displayed in the 6th of October District from the perspective of a digital forensics investigator: gather available information, identify potential digital evidence, reconstruct the incident timeline and prepare an evidence-based investigation report.</p>
+            <div class="activity__grid">
+              <div>
+                <h4 class="activity__label">Planned deliverables</h4>
+                <ul class="modal__list">
+                <li>Incident background, source register and reliability assessment</li>
+                <li>Incident classification and a digital evidence identification matrix</li>
+                <li>Evidence collection and preservation plan with a chain-of-custody template</li>
+                <li>Chronological incident timeline and technical hypothesis analysis</li>
+                <li>Digital forensic investigation report and team presentation</li>
+                </ul>
+              </div>
+              <div>
+                <h4 class="activity__label">Files</h4>
+                <p class="activity__empty">The report and presentation will be published here when this activity is done.</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="activity activity--soon" id="activity-4" aria-labelledby="activity-4-title">
+            <header class="activity__head">
+              <p class="activity__kicker">Activity 04 <span aria-hidden="true">·</span> 25% of the grade</p>
+              <span class="badge badge--planned">Coming soon</span>
+            </header>
+            <h3 class="activity__title" id="activity-4-title">Storage media sanitization (NIST SP 800-88)</h3>
+            <p class="activity__objective">Analyze and apply the media sanitization principles in NIST SP 800-88 by selecting an appropriate sanitization method for a storage device, performing a controlled sanitization exercise, verifying the result and preparing a formal sanitization report.</p>
+            <div class="activity__grid">
+              <div>
+                <h4 class="activity__label">Planned deliverables</h4>
+                <ul class="modal__list">
+                <li>NIST SP 800-88 technical review and a comparison of Clear, Purge and Destroy</li>
+                <li>Storage media classification matrix and method selection with justification</li>
+                <li>Implementation procedure with screenshots and technical logs</li>
+                <li>Verification and validation results and a completed Media Sanitization Certificate</li>
+                <li>Final technical report</li>
+                </ul>
+              </div>
+              <div>
+                <h4 class="activity__label">Files</h4>
+                <p class="activity__empty">The report and presentation will be published here when this activity is done.</p>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
 
     <!-- ================================================================
          SKILLS
