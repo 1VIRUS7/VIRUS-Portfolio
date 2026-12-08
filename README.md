@@ -25,6 +25,7 @@ portfolio/
 │   ├── css/style.css              Design tokens (both themes), layout, components
 │   ├── js/main.js                 Config, project data and all interactivity
 │   ├── cv/Abdelrahman-Mohamed-CV.pdf
+│   ├── coursework/digital-forensics/   Digital Forensics course activity files
 │   ├── fonts/                     Martian Mono + IBM Plex Sans (SIL OFL)
 │   └── img/favicon.svg
 └── README.md
@@ -36,6 +37,7 @@ portfolio/
 | --- | --- |
 | Email, CV path, contact form endpoint | `CONFIG` at the top of `assets/js/main.js` |
 | Projects (cards and modal content, links) | `PROJECTS` in `assets/js/main.js` |
+| Digital Forensics activities (Activity 1 done, 2 to 4 "Coming soon") | `df-*` entries at the top of `PROJECTS`; files in `assets/coursework/digital-forensics/activity-N/` |
 | Terminal scan lines | `SERVICES` in `assets/js/main.js` |
 | Skill meter levels | `data-level` on each `.meter` in `index.html` (0 to 10) |
 | Colours for dark and light themes | `:root` / `[data-theme="light"]` in `assets/css/style.css` |
