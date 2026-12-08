@@ -81,12 +81,14 @@
         'Built a KST competency mapping matrix that links each role to eight forensic duties, from seizure and imaging to court testimony.',
         'Found that Digital Forensics and Digital Evidence Analysis share 135 statements, and that 46 are common to all three roles: the entry-level core.',
         'Wrote a gap analysis answering which competencies are essential at entry level, which need lab practice, which protect evidence integrity and admissibility, and which certifications help.',
-        'Delivered a 7-page technical report, a 10-slide presentation and the full matrix as a spreadsheet.'
+        'Delivered a themed 7-page technical report, a 10-slide presentation and the full matrix as a spreadsheet.'
       ],
       tags: ['NICE Framework', 'NIST SP 800-181', 'KST mapping', 'Competency analysis', 'Chain of custody'],
       links: [
         { label: 'Read the report (PDF)', href: 'assets/coursework/digital-forensics/activity-1/report.pdf' },
         { label: 'View the slides (PDF)', href: 'assets/coursework/digital-forensics/activity-1/slides.pdf' },
+        { label: 'Slides (PPTX)', href: 'assets/coursework/digital-forensics/activity-1/slides.pptx' },
+        { label: 'Report (DOCX)', href: 'assets/coursework/digital-forensics/activity-1/report.docx' },
         { label: 'KST matrix (XLSX)', href: 'assets/coursework/digital-forensics/activity-1/kst-matrix.xlsx' }
       ]
     },
