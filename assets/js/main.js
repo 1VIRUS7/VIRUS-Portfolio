@@ -53,16 +53,100 @@
   /* -------------------------------------------------------------------
      2. Project data
      Each project becomes a row in the list and a details modal.
-       category: 'security' | 'development' | 'ai'  (matches the filter buttons)
+       category: 'security' | 'forensics' | 'development' | 'ai'  (matches the filter buttons)
        links:    optional, e.g. [{ label: 'View on GitHub', href: 'https://github.com/...' }]
+       highlightsTitle: optional heading for the highlights list (default 'What I did')
+     Digital Forensics course activities: files live in assets/coursework/digital-forensics/.
+     To finish a 'Coming soon' activity, write its overview and highlights, set its
+     status to 'Completed', remove highlightsTitle and add links to its files.
      ------------------------------------------------------------------- */
   const CATEGORY_LABELS = {
     security: 'Security',
+    forensics: 'Digital forensics',
     development: 'Development',
     ai: 'AI & data'
   };
 
   const PROJECTS = [
+    {
+      id: 'df-nice',
+      title: 'Digital forensics workforce analysis (NICE Framework)',
+      category: 'forensics',
+      status: 'Completed',
+      role: 'Digital Forensics course, Activity 1 (20%)',
+      summary: 'Mapped three NICE work roles to 277 official Knowledge, Skill and Task statements, with a competency gap analysis.',
+      overview: 'An analysis of the NIST NICE Workforce Framework (Components v2.2.0) to find which official work roles cover digital forensics and what they require. I selected Digital Forensics (PD-WRL-002), Digital Evidence Analysis (IN-WRL-002) and Cybercrime Investigation (IN-WRL-001), and checked Incident Response (PD-WRL-003) before excluding it.',
+      highlights: [
+        'Extracted the actual KST statements for each role from NIST\u2019s official data, 277 statements in total, all quoted verbatim with their IDs.',
+        'Built a KST competency mapping matrix that links each role to eight forensic duties, from seizure and imaging to court testimony.',
+        'Found that Digital Forensics and Digital Evidence Analysis share 135 statements, and that 46 are common to all three roles: the entry-level core.',
+        'Wrote a gap analysis answering which competencies are essential at entry level, which need lab practice, which protect evidence integrity and admissibility, and which certifications help.',
+        'Delivered a 7-page technical report, a 10-slide presentation and the full matrix as a spreadsheet.'
+      ],
+      tags: ['NICE Framework', 'NIST SP 800-181', 'KST mapping', 'Competency analysis', 'Chain of custody'],
+      links: [
+        { label: 'Read the report (PDF)', href: 'assets/coursework/digital-forensics/activity-1/report.pdf' },
+        { label: 'View the slides (PDF)', href: 'assets/coursework/digital-forensics/activity-1/slides.pdf' },
+        { label: 'KST matrix (XLSX)', href: 'assets/coursework/digital-forensics/activity-1/kst-matrix.xlsx' }
+      ]
+    },
+    {
+      id: 'df-lab',
+      title: 'Digital forensics laboratory instruction',
+      category: 'forensics',
+      status: 'Coming soon',
+      role: 'Digital Forensics course, Activity 2 (25%)',
+      summary: 'Designing a complete lab instruction for a forensic investigation, from environment setup to verified results.',
+      overview: 'Design and develop a comprehensive laboratory instruction for a selected digital forensics investigation, including the laboratory environment, required tools, evidence handling procedures, step-by-step implementation and verification of results.',
+      highlightsTitle: 'Planned deliverables',
+      highlights: [
+        'Laboratory instruction manual with scenario and investigation objectives.',
+        'Hardware and software requirements, and a lab architecture or workflow diagram.',
+        'Step-by-step technical procedures with screenshots and command outputs.',
+        'Forensic examination results, verification and troubleshooting notes.',
+        'Evidence of peer testing and a short demonstration of the lab.'
+      ],
+      tags: ['Forensic lab design', 'Evidence handling'],
+      links: []
+    },
+    {
+      id: 'df-investigation',
+      title: 'Investigation of the 6th of October District advertising incident',
+      category: 'forensics',
+      status: 'Coming soon',
+      role: 'Digital Forensics course, Activity 3 (30%)',
+      summary: 'A case-based forensic investigation of the advertisements displayed in the 6th of October District.',
+      overview: 'Investigate the reported incident involving advertisements displayed in the 6th of October District from the perspective of a digital forensics investigator: gather available information, identify potential digital evidence, reconstruct the incident timeline and prepare an evidence-based investigation report.',
+      highlightsTitle: 'Planned deliverables',
+      highlights: [
+        'Incident background, source register and reliability assessment.',
+        'Incident classification and a digital evidence identification matrix.',
+        'Evidence collection and preservation plan with a chain-of-custody template.',
+        'Chronological incident timeline and technical hypothesis analysis.',
+        'Digital forensic investigation report and team presentation.'
+      ],
+      tags: ['Incident investigation', 'Timeline reconstruction'],
+      links: []
+    },
+    {
+      id: 'df-sanitization',
+      title: 'Storage media sanitization (NIST SP 800-88)',
+      category: 'forensics',
+      status: 'Coming soon',
+      role: 'Digital Forensics course, Activity 4 (25%)',
+      summary: 'Selecting, performing and verifying a sanitization method for a storage device under NIST SP 800-88.',
+      overview: 'Analyze and apply the media sanitization principles in NIST SP 800-88 by selecting an appropriate sanitization method for a storage device, performing a controlled sanitization exercise, verifying the result and preparing a formal sanitization report.',
+      highlightsTitle: 'Planned deliverables',
+      highlights: [
+        'NIST SP 800-88 technical review and a comparison of Clear, Purge and Destroy.',
+        'Storage media classification matrix and method selection with justification.',
+        'Implementation procedure with screenshots and technical logs.',
+        'Verification and validation results and a completed Media Sanitization Certificate.',
+        'Final technical report.'
+      ],
+      tags: ['NIST SP 800-88', 'Media sanitization'],
+      links: []
+    },
     {
       id: 'juice-shop',
       title: 'OWASP Juice Shop security assessment',
@@ -180,7 +264,8 @@
     set(key, value) { try { localStorage.setItem(key, value); } catch (e) { /* ignore */ } }
   };
 
-  const statusClass = (status) => (/progress|ongoing/i.test(status) ? 'badge--progress' : 'badge--done');
+  const statusClass = (status) => (/soon|planned/i.test(status) ? 'badge--planned'
+    : /progress|ongoing/i.test(status) ? 'badge--progress' : 'badge--done');
 
   /** Open a URL in a new tab. Returns false if the browser blocked it. */
   function openInNewTab(url) {
@@ -677,7 +762,7 @@
         <p>${escapeHTML(p.overview)}</p>
       </section>
       <section>
-        <h4>What I did</h4>
+        <h4>${escapeHTML(p.highlightsTitle || 'What I did')}</h4>
         <ul class="modal__list">${p.highlights.map((h) => `<li>${escapeHTML(h)}</li>`).join('')}</ul>
       </section>
       <section>

@@ -98,6 +98,7 @@
   --cat-security: #FF4D5E;
   --cat-development: #6CB4FF;
   --cat-ai: #B49CFF;
+  --cat-forensics: #3FD0C9;
 }
 
 /* Light: cool paper, deeper red for contrast */
@@ -123,6 +124,7 @@
   --cat-security: #CC1F3A;
   --cat-development: #1F6FD1;
   --cat-ai: #6B4FD8;
+  --cat-forensics: #0B7F7A;
 }
 
 
@@ -359,6 +361,7 @@ code, kbd { font-family: var(--f-mono); font-size: 0.85em; }
 .badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 .badge--done { color: var(--c-ok); }
 .badge--progress { color: var(--c-warn); }
+.badge--planned { color: var(--c-faint); }
 
 /* Segmented meter: 10 cells that fill when scrolled into view */
 .meters { display: grid; gap: 1.2rem; }
@@ -752,6 +755,7 @@ code, kbd { font-family: var(--f-mono); font-size: 0.85em; }
 [data-cat="security"] { --cat: var(--cat-security); }
 [data-cat="development"] { --cat: var(--cat-development); }
 [data-cat="ai"] { --cat: var(--cat-ai); }
+[data-cat="forensics"] { --cat: var(--cat-forensics); }
 
 /* --- Project modal ---------------------------------------------------- */
 .modal {
