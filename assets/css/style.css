@@ -827,9 +827,15 @@ code, kbd { font-family: var(--f-mono); font-size: 0.85em; }
 /* --- Digital Forensics course activities ----------------------------- */
 #forensics { --cat: var(--cat-forensics); }
 .course-progress { display: grid; gap: 0.6rem; margin-bottom: 2rem; }
-.course-progress__meter { display: flex; gap: 4px; height: 8px; }
-.course-progress__meter span { border-radius: 2px; background: var(--c-line); }
-.course-progress__meter .is-done { background: var(--cat); }
+.course-progress__meter { --volt: var(--c-accent); display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; }
+.course-progress__meter i { display: block; height: 8px; border-radius: 1px; background: var(--c-line); }
+.course-progress__meter i.is-on {
+  background: var(--volt);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--volt) 70%, transparent), 0 0 14px color-mix(in srgb, var(--volt) 30%, transparent);
+  animation: current 2.6s ease-in-out infinite;
+  animation-delay: calc(0.6s + var(--i) * 0.11s);
+}
+@media (prefers-reduced-motion: reduce) { .course-progress__meter i.is-on { animation: none; } }
 .course-progress__text { color: var(--c-muted); font-size: var(--fs-sm); }
 .course-progress__text strong { color: var(--c-text); font-weight: 600; }
 
