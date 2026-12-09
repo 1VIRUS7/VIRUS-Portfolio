@@ -1248,3 +1248,19 @@ code, kbd { font-family: var(--f-mono); font-size: 0.85em; }
 @media (prefers-reduced-motion: reduce) {
   .activity::before, .activity::after { animation: none; background: none; }
 }
+
+/* ===== Electric skill meters: lit cells glow and a pulse of current runs along them. */
+.meter { --volt: var(--c-accent); }
+.meters--quiet .meter { --volt: var(--c-text); }
+.meter.is-visible .meter__cells i.is-on {
+  box-shadow: 0 0 6px color-mix(in srgb, var(--volt) 70%, transparent), 0 0 14px color-mix(in srgb, var(--volt) 30%, transparent);
+  animation: current 2.6s ease-in-out infinite;
+  animation-delay: calc(0.6s + var(--i) * 0.11s);
+}
+@keyframes current {
+  0%, 30%, 100% { filter: brightness(1); }
+  10% { filter: brightness(1.6); box-shadow: 0 0 9px var(--volt), 0 0 20px color-mix(in srgb, var(--volt) 55%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .meter.is-visible .meter__cells i.is-on { animation: none; }
+}
