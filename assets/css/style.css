@@ -1277,26 +1277,3 @@ code, kbd { font-family: var(--f-mono); font-size: 0.85em; }
 @media (prefers-reduced-motion: reduce) {
   .meter.is-visible .meter__cells i.is-on { animation: none; }
 }
-
-/* ===== White lightning on the letters of the VIRUS logo and the hero name.
-   Filled copies of each word sit BEHIND the real text: the #electric SVG filter makes their edges jagged,
-   so only crackling lightning shows around the glyphs (no text-stroke, which drew boxes inside variable-font letters). */
-.volt { --bolt: #FFFFFF; position: relative; display: inline-block; isolation: isolate; }
-.volt::before, .volt::after {
-  content: attr(data-text); position: absolute; left: 0; top: 0; z-index: -1; pointer-events: none; white-space: nowrap;
-}
-.volt::before {
-  color: var(--bolt);
-  filter: url(#electric) drop-shadow(0 0 2px #fff) drop-shadow(0 0 6px rgba(255,255,255,0.7)) drop-shadow(0 0 14px rgba(255,255,255,0.45));
-}
-.volt::after {
-  color: #FFFFFF; filter: url(#electric) drop-shadow(0 0 4px #fff) drop-shadow(0 0 10px rgba(255,255,255,0.8));
-  -webkit-mask: linear-gradient(115deg, transparent 0 42%, #000 47% 49%, transparent 54% 72%, #000 76% 77%, transparent 81%) 0 0 / 300% 100%;
-          mask: linear-gradient(115deg, transparent 0 42%, #000 47% 49%, transparent 54% 72%, #000 76% 77%, transparent 81%) 0 0 / 300% 100%;
-  animation: sparks 2.4s linear infinite;
-}
-@keyframes sparks { from { -webkit-mask-position: 100% 0; mask-position: 100% 0; } to { -webkit-mask-position: 0 0; mask-position: 0 0; } }
-@media (prefers-reduced-motion: reduce) {
-  .volt::before { filter: drop-shadow(0 0 6px var(--bolt)); }
-  .volt::after { display: none; }
-}
