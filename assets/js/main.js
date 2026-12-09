@@ -481,7 +481,7 @@
 
       case 'whoami':
         print([[CONFIG.name, 't-ok'], [', also known as '], [CONFIG.handle, 't-user']]);
-        print('Computer Science and Cybersecurity student at ERU, Cairo.');
+        print('Computer Science and Cybersecurity student at ERU, Qalyubia.');
         print('Offensive security, web application and network penetration testing.');
         break;
 
