@@ -1,0 +1,395 @@
+
+### P0. Prepare the environment
+[2026-12-09T00:54:28Z] $ uname -srm; lsb_release -ds 2>/dev/null; fls -V; ewfacquire -V | head -1; foremost -V 2>&1 | head -1; exiftool -ver; file --version | head -1
+Linux 6.18.44-fc-v1401 x86_64
+Ubuntu 24.04.5 LTS
+The Sleuth Kit ver 4.12.1
+ewfacquire 20140814
+1.5.7
+12.76
+file-5.45
+(exit 0)
+[2026-12-09T00:54:28Z] $ export PATH=$PATH:/usr/sbin; for t in mmls fsstat fls istat icat blkls img_cat img_stat tsk_recover mactime ewfacquire ewfverify ewfinfo foremost exiftool file sha256sum md5sum; do command -v $t >/dev/null && echo "OK       $t" || echo "MISSING  $t"; done
+OK       mmls
+OK       fsstat
+OK       fls
+OK       istat
+OK       icat
+OK       blkls
+OK       img_cat
+OK       img_stat
+OK       tsk_recover
+OK       mactime
+OK       ewfacquire
+OK       ewfverify
+OK       ewfinfo
+OK       foremost
+OK       exiftool
+OK       file
+OK       sha256sum
+OK       md5sum
+(exit 0)
+[2026-12-09T00:54:28Z] $ mkdir -p evidence images export/allocated export/deleted carve reports logs && ls -F
+carve/
+evidence/
+export/
+images/
+logs/
+reports/
+(exit 0)
+[2026-12-09T00:54:28Z] $ cp /tmp/a2/dataset/EV001_device.raw evidence/ && cp /tmp/a2/dataset/EV001_device.raw.sha256 evidence/ && cp /tmp/a2/dataset/NileData_confidential_hashset.sha256 reports/ && chmod 0444 evidence/EV001_device.raw && ls -l evidence
+total 131076
+-r--r--r-- 1 root root 134217728 Dec  9 00:54 EV001_device.raw
+-rw-r--r-- 1 root root        83 Dec  9 00:54 EV001_device.raw.sha256
+(exit 0)
+
+### P1. Evidence intake - hash the source before acquisition
+[2026-12-09T00:54:28Z] $ cd evidence && sha256sum -c EV001_device.raw.sha256
+EV001_device.raw: OK
+(exit 0)
+[2026-12-09T00:54:28Z] $ sha256sum evidence/EV001_device.raw | tee reports/EV001_source.sha256; md5sum evidence/EV001_device.raw | tee reports/EV001_source.md5
+a1aea094227625e6fc11653903b8308496d471b4b1b0a6b927ae2049fab4ad76  evidence/EV001_device.raw
+108e5dffcd247e79feb429e063fc1065  evidence/EV001_device.raw
+(exit 0)
+
+### P2. Acquisition to Expert Witness Format (E01)
+[2026-12-09T00:54:29Z] $ ewfacquire -u -t images/EV001 -C DF-2026-A2-017 -E EV001 -D 'USB flash drive returned by employee E-1042' -e 'Abdelrahman Mohamed (235012)' -N 'Authorised synthetic lab evidence' -m removable -f encase6 -d sha256 -l logs/ewfacquire.log evidence/EV001_device.raw | tail -8
+This could take a while.
+
+Acquiry completed at: Dec 09, 2026 00:54:29
+
+Written: 128 MiB (134219044 bytes) in 0 second(s).
+MD5 hash calculated over data:		108e5dffcd247e79feb429e063fc1065
+SHA256 hash calculated over data:	a1aea094227625e6fc11653903b8308496d471b4b1b0a6b927ae2049fab4ad76
+ewfacquire: SUCCESS
+(exit 0)
+[2026-12-09T00:54:29Z] $ cat logs/ewfacquire.log
+MD5 hash calculated over data:		108e5dffcd247e79feb429e063fc1065
+SHA256 hash calculated over data:	a1aea094227625e6fc11653903b8308496d471b4b1b0a6b927ae2049fab4ad76
+(exit 0)
+[2026-12-09T00:54:29Z] $ ewfverify -d sha256 images/EV001.E01 | tail -6
+MD5 hash stored in file:		108e5dffcd247e79feb429e063fc1065
+MD5 hash calculated over data:		108e5dffcd247e79feb429e063fc1065
+SHA256 hash stored in file:		N/A
+SHA256 hash calculated over data:	a1aea094227625e6fc11653903b8308496d471b4b1b0a6b927ae2049fab4ad76
+
+ewfverify: SUCCESS
+(exit 0)
+[2026-12-09T00:54:30Z] $ ewfinfo images/EV001.E01 | sed -n '1,30p'
+ewfinfo 20140814
+
+Acquiry information
+	Case number:		DF-2026-A2-017
+	Description:		USB flash drive returned by employee E-1042
+	Examiner name:		Abdelrahman Mohamed (235012)
+	Evidence number:	EV001
+	Notes:			Authorised synthetic lab evidence
+	Acquisition date:	Wed Dec  9 00:54:29 2026
+	System date:		Wed Dec  9 00:54:29 2026
+	Operating system used:	Linux
+	Software version used:	20140814
+	Password:		N/A
+
+EWF information
+	File format:		EnCase 6
+	Sectors per chunk:	64
+	Error granularity:	64
+	Compression method:	deflate
+	Compression level:	no compression
+
+Media information
+	Media type:		removable disk
+	Is physical:		yes
+	Bytes per sector:	512
+	Number of sectors:	262144
+	Media size:		128 MiB (134217728 bytes)
+
+Digest hash information
+	MD5:			108e5dffcd247e79feb429e063fc1065
+(exit 0)
+
+### P3. Image and volume layout
+[2026-12-09T00:54:30Z] $ img_stat images/EV001.E01
+IMAGE FILE INFORMATION
+--------------------------------------------
+Image Type:		ewf
+
+Size of data in bytes:	134217728
+Sector size:	512
+MD5 hash of data:	108e5dffcd247e79feb429e063fc1065
+(exit 0)
+[2026-12-09T00:54:30Z] $ mmls images/EV001.E01
+DOS Partition Table
+Offset Sector: 0
+Units are in 512-byte sectors
+
+      Slot      Start        End          Length       Description
+000:  Meta      0000000000   0000000000   0000000001   Primary Table (#0)
+001:  -------   0000000000   0000002047   0000002048   Unallocated
+002:  000:000   0000002048   0000262143   0000260096   Win95 FAT32 (0x0c)
+(exit 0)
+
+### P4. File system details
+[2026-12-09T00:54:30Z] $ fsstat -o 2048 images/EV001.E01 | head -32
+FILE SYSTEM INFORMATION
+--------------------------------------------
+File System Type: FAT32
+
+OEM Name: mkfs.fat
+Volume ID: 0x1042a2b6
+Volume Label (Boot Sector): USB_E1042  
+Volume Label (Root Directory): USB_E1042  
+File System Type Label: FAT32   
+Next Free Sector (FS Info): 4194
+Free Sector Count (FS Info): 255999
+
+Sectors before file system: 0
+
+File System Layout (in sectors)
+Total Range: 0 - 260095
+* Reserved: 0 - 31
+** Boot Sector: 0
+** FS Info Sector: 1
+** Backup Boot Sector: 6
+* FAT 0: 32 - 2032
+* FAT 1: 2033 - 4033
+* Data Area: 4034 - 260095
+** Cluster Area: 4034 - 260095
+*** Root Directory: 4034 - 4034
+
+METADATA INFORMATION
+--------------------------------------------
+Range: 2 - 4096998
+Root Directory: 2
+
+CONTENT INFORMATION
+(exit 0)
+
+### P5. File listing including deleted entries
+[2026-12-09T00:54:30Z] $ fls -r -p -o 2048 images/EV001.E01
+r/r 3:	USB_E1042   (Volume Label Entry)
+d/d 4:	PERSONAL
+r/r 23:	PERSONAL/holiday_01.jpg
+r/r 26:	PERSONAL/holiday_02.jpg
+r/r 27:	PERSONAL/todo.txt
+r/r 28:	PERSONAL/recipes.txt
+d/d 5:	WORK
+r/r 695:	WORK/Q4_Client_Pricing.xlsx
+r/r * 698:	WORK/Merger_Plan_DRAFT.docx
+r/r * 8:	Payroll_Nov2026.csv
+v/v 4096995:	$MBR
+v/v 4096996:	$FAT1
+v/v 4096997:	$FAT2
+V/V 4096998:	$OrphanFiles
+(exit 0)
+[2026-12-09T00:54:30Z] $ fls -r -d -p -o 2048 images/EV001.E01
+r/r * 698:	WORK/Merger_Plan_DRAFT.docx
+r/r * 8:	Payroll_Nov2026.csv
+(exit 0)
+
+### P6. Metadata of the files of interest
+[2026-12-09T00:54:30Z] $ for i in 695 698 8 28 27; do istat -o 2048 images/EV001.E01 $i | sed -n '1,13p'; echo ---; done
+Directory Entry: 695
+Allocated
+File Attributes: File, Archive
+Size: 6211
+Name: Q4_CLI~1.XLS
+
+Directory Entry Times:
+Written:	2026-11-10 14:22:04 (UTC)
+Accessed:	2026-11-24 00:00:00 (UTC)
+Created:	2026-11-24 21:14:20 (UTC)
+
+Sectors:
+4078 4079 4080 4081 4082 4083 4084 4085 
+---
+Directory Entry: 698
+Not Allocated
+File Attributes: File, Archive
+Size: 36848
+Name: _ERGER~1.DOC
+
+Directory Entry Times:
+Written:	2026-11-18 11:05:40 (UTC)
+Accessed:	2026-11-25 00:00:00 (UTC)
+Created:	2026-11-24 21:14:48 (UTC)
+
+Sectors:
+4091 4092 4093 4094 4095 4096 4097 4098 
+---
+Directory Entry: 8
+Not Allocated
+File Attributes: File, Archive
+Size: 12838
+Name: _AYROL~1.CSV
+
+Directory Entry Times:
+Written:	2026-11-20 16:12:32 (UTC)
+Accessed:	2026-11-25 00:00:00 (UTC)
+Created:	2026-11-24 21:17:55 (UTC)
+
+Sectors:
+4169 4170 4171 4172 4173 4174 4175 4176 
+---
+Directory Entry: 28
+Allocated
+File Attributes: File, Archive
+Size: 2660
+Name: recipes.txt
+
+Directory Entry Times:
+Written:	2026-10-30 09:40:12 (UTC)
+Accessed:	2026-11-24 00:00:00 (UTC)
+Created:	2026-11-24 21:16:09 (UTC)
+
+Sectors:
+4163 4164 4165 4166 4167 4168 
+---
+Directory Entry: 27
+Allocated
+File Attributes: File, Archive
+Size: 226
+Name: todo.txt
+
+Directory Entry Times:
+Written:	2026-11-22 19:03:00 (UTC)
+Accessed:	2026-11-22 00:00:00 (UTC)
+Created:	2026-11-22 19:03:40 (UTC)
+
+Sectors:
+4076 
+---
+(exit 0)
+
+### P7. Timeline (body file + mactime)
+[2026-12-09T00:54:30Z] $ fls -r -m / -o 2048 images/EV001.E01 > reports/bodyfile.txt && mactime -b reports/bodyfile.txt -z UTC -d -y > reports/timeline.csv 2>logs/mactime.err && wc -l reports/timeline.csv
+38 reports/timeline.csv
+(exit 0)
+[2026-12-09T00:54:30Z] $ grep -E '2026-11-2' reports/timeline.csv | grep -v -E 'PERSONAL$|WORK$' | cut -d, -f1-3,8
+2026-11-20T16:12:32Z,12838,m...,"/Payroll_Nov2026.csv (deleted)"
+2026-11-22T00:00:00Z,226,.a..,"/PERSONAL/todo.txt"
+2026-11-22T19:03:00Z,226,m...,"/PERSONAL/todo.txt"
+2026-11-22T19:03:40Z,226,...b,"/PERSONAL/todo.txt"
+2026-11-24T00:00:00Z,2660,.a..,"/PERSONAL/recipes.txt"
+2026-11-24T00:00:00Z,512,.a..,"/WORK"
+2026-11-24T00:00:00Z,6211,.a..,"/WORK/Q4_Client_Pricing.xlsx"
+2026-11-24T21:14:02Z,512,m..b,"/WORK"
+2026-11-24T21:14:20Z,6211,...b,"/WORK/Q4_Client_Pricing.xlsx"
+2026-11-24T21:14:48Z,36848,...b,"/WORK/Merger_Plan_DRAFT.docx (deleted)"
+2026-11-24T21:16:09Z,2660,...b,"/PERSONAL/recipes.txt"
+2026-11-24T21:17:55Z,12838,...b,"/Payroll_Nov2026.csv (deleted)"
+2026-11-25T00:00:00Z,36848,.a..,"/WORK/Merger_Plan_DRAFT.docx (deleted)"
+2026-11-25T00:00:00Z,12838,.a..,"/Payroll_Nov2026.csv (deleted)"
+(exit 0)
+
+### P8. Export allocated files and recover deleted files
+[2026-12-09T00:54:30Z] $ tsk_recover -a -o 2048 images/EV001.E01 export/allocated && find export/allocated -type f | sort
+Files Recovered: 5
+export/allocated/PERSONAL/holiday_01.jpg
+export/allocated/PERSONAL/holiday_02.jpg
+export/allocated/PERSONAL/recipes.txt
+export/allocated/PERSONAL/todo.txt
+export/allocated/WORK/Q4_Client_Pricing.xlsx
+(exit 0)
+[2026-12-09T00:54:30Z] $ icat -r -o 2048 images/EV001.E01 698 > export/deleted/Merger_Plan_DRAFT.docx; icat -r -o 2048 images/EV001.E01 8 > export/deleted/Payroll_Nov2026.csv; ls -l export/deleted
+total 52
+-rw-r--r-- 1 root root 36848 Dec  9 00:54 Merger_Plan_DRAFT.docx
+-rw-r--r-- 1 root root 12838 Dec  9 00:54 Payroll_Nov2026.csv
+(exit 0)
+
+### P9. Hash the exported files and compare with the company hash set
+[2026-12-09T00:54:30Z] $ cd export && find . -type f -exec sha256sum {} + | sort -k2 | tee ../reports/export.sha256
+de61fd68d9e0b165ba56425ad82947314e426b6afe1f4d14d6e7da10efced67b  ./allocated/PERSONAL/holiday_01.jpg
+c9d9da7d2e3a24222fcef4b5ecac9c1040ef82aa2c15d2b6183d4ba1471708ba  ./allocated/PERSONAL/holiday_02.jpg
+986d62b76b593014575f4a91d6bfeb89685883e015200c3c3a1e7ee585b5c30a  ./allocated/PERSONAL/recipes.txt
+538cde4ad013145fdad17a3e9b4595beba65d34ad50e4dcd393a2009dfc7d54a  ./allocated/PERSONAL/todo.txt
+2dc3d910607a4bea7c38096a722bf6dfd6af8a026ecdc0d5d4a6b28d2797e67b  ./allocated/WORK/Q4_Client_Pricing.xlsx
+8c9efb93175ee54d83207d242cfddd93d45520fd412069160dfa4e4a6df60af6  ./deleted/Merger_Plan_DRAFT.docx
+73f192726bb9aa7edd8e737bc2d583dce858952d11bcf37fd0ad132da3b30db0  ./deleted/Payroll_Nov2026.csv
+(exit 0)
+[2026-12-09T00:54:30Z] $ awk 'NR==FNR{h[$1]=$2; next} ($1 in h){print "MATCH  " $2 "  =  company file " h[$1]}' reports/NileData_confidential_hashset.sha256 reports/export.sha256
+MATCH  ./allocated/PERSONAL/recipes.txt  =  company file Customer_List_2026.pdf
+MATCH  ./allocated/WORK/Q4_Client_Pricing.xlsx  =  company file Q4_Client_Pricing.xlsx
+MATCH  ./deleted/Merger_Plan_DRAFT.docx  =  company file Merger_Plan_DRAFT.docx
+MATCH  ./deleted/Payroll_Nov2026.csv  =  company file Payroll_Nov2026.csv
+(exit 0)
+[2026-12-09T00:54:30Z] $ echo -n 'Company files NOT found on the device: '; awk 'NR==FNR{s[$1]; next} !($1 in s){print $2}' reports/export.sha256 reports/NileData_confidential_hashset.sha256
+Company files NOT found on the device: Product_Roadmap_2027.pptx
+(exit 0)
+
+### P10. File signature analysis (extension vs. content)
+[2026-12-09T00:54:30Z] $ find export -type f | sort | while read f; do printf '%-48s %s\n' "${f#export/}" "$(file -b "$f" | cut -c1-60)"; done
+allocated/PERSONAL/holiday_01.jpg                JPEG image data, JFIF standard 1.01, aspect ratio, density 1
+allocated/PERSONAL/holiday_02.jpg                JPEG image data, JFIF standard 1.01, aspect ratio, density 1
+allocated/PERSONAL/recipes.txt                   PDF document, version 1.3, 1 page(s)
+allocated/PERSONAL/todo.txt                      ASCII text, with CRLF line terminators
+allocated/WORK/Q4_Client_Pricing.xlsx            Microsoft Excel 2007+
+deleted/Merger_Plan_DRAFT.docx                   Microsoft Word 2007+
+deleted/Payroll_Nov2026.csv                      CSV ASCII text
+(exit 0)
+
+### P11. Carving the unallocated space
+[2026-12-09T00:54:30Z] $ blkls -o 2048 images/EV001.E01 > carve/unalloc.bin && ls -l carve/unalloc.bin
+-rw-r--r-- 1 root root 131071488 Dec  9 00:54 carve/unalloc.bin
+(exit 0)
+[2026-12-09T00:54:31Z] $ foremost -q -t jpg,pdf,zip -i carve/unalloc.bin -o carve/out >logs/foremost.out 2>&1; sed -n '/Num/,$p' carve/out/audit.txt | head -12
+Num	 Name (bs=512)	       Size	 File Offset	 Comment 
+
+0:	00000000.docx 	      35 KB 	          0 	 
+Finish: Wed Dec  9 00:54:31 2026
+
+1 FILES EXTRACTED
+	
+zip:= 1
+------------------------------------------------------------------
+
+Foremost finished at Wed Dec  9 00:54:31 2026
+(exit 0)
+[2026-12-09T00:54:31Z] $ find carve/out -type f ! -name audit.txt -exec sha256sum {} + | sort -k2
+8c9efb93175ee54d83207d242cfddd93d45520fd412069160dfa4e4a6df60af6  carve/out/docx/00000000.docx
+(exit 0)
+
+### P12. Keyword search over the whole image
+[2026-12-09T00:54:31Z] $ for k in FALCON payroll pricing 'customer list' CONFIDENTIAL; do printf '%-14s %s hit(s)\n' "$k" "$(img_cat images/EV001.E01 | grep -a -i -o "$k" | wc -l)"; done
+FALCON         1 hit(s)
+payroll        1 hit(s)
+pricing        1 hit(s)
+customer list  1 hit(s)
+CONFIDENTIAL   120 hit(s)
+(exit 0)
+[2026-12-09T00:54:32Z] $ img_cat images/EV001.E01 | grep -a -i -b 'copy pricing'
+3135550:- copy pricing sheet + FALCON merger draft to stick before handover
+(exit 0)
+[2026-12-09T00:54:33Z] $ cat export/allocated/PERSONAL/todo.txt
+TODO before leaving
+- hand back laptop + badge on Thu 26/11
+- copy pricing sheet + FALCON merger draft to stick before handover
+- customer list -> rename so it is not obvious
+- delete payroll file after checking salaries
+(exit 0)
+
+### P13. Photo metadata of personal files
+[2026-12-09T00:54:33Z] $ exiftool -s -s -s -FileName -Make -Model -DateTimeOriginal export/allocated/PERSONAL/holiday_0*.jpg
+======== export/allocated/PERSONAL/holiday_01.jpg
+holiday_01.jpg
+Synthetic
+DF-Lab Camera
+2026:09:11 17:42:10
+======== export/allocated/PERSONAL/holiday_02.jpg
+holiday_02.jpg
+Synthetic
+DF-Lab Camera
+2026:09:11 18:05:51
+    2 image files read
+(exit 0)
+
+### P14. Verification of evidence integrity after the examination
+[2026-12-09T00:54:33Z] $ ewfverify -q -d sha256 images/EV001.E01 | tail -4
+SHA256 hash stored in file:		N/A
+SHA256 hash calculated over data:	a1aea094227625e6fc11653903b8308496d471b4b1b0a6b927ae2049fab4ad76
+
+ewfverify: SUCCESS
+(exit 0)
+[2026-12-09T00:54:33Z] $ sha256sum evidence/EV001_device.raw | diff - reports/EV001_source.sha256 && echo 'Source hash unchanged after examination'
+Source hash unchanged after examination
+(exit 0)
