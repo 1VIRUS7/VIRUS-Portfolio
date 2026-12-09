@@ -1202,7 +1202,7 @@ code, kbd { font-family: var(--f-mono); font-size: 0.85em; }
 /* ===== Electric buttons: a spark of current runs around the border, with a glow on hover and one flash on click.
    Original CSS (no third-party assets). Falls back to the plain button where @property is unsupported. */
 @property --spark { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
-.btn { position: relative; isolation: isolate; }
+.btn { position: relative; isolation: isolate; transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, box-shadow 0.3s ease, transform var(--dur) ease; }
 .btn::before, .btn::after {
   content: ""; position: absolute; inset: -2px; border-radius: inherit; pointer-events: none; z-index: -1;
   padding: 2px;
@@ -1211,7 +1211,7 @@ code, kbd { font-family: var(--f-mono); font-size: 0.85em; }
           mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
   animation: spark-run 3.2s linear infinite;
 }
-.btn::after { filter: blur(6px); opacity: 0.55; }
+.btn::after { filter: blur(6px); opacity: 0.55; transition: opacity 0.3s ease; }
 .btn--primary { box-shadow: 0 0 0 0 transparent; }
 .btn:hover, .btn:focus-visible {
   box-shadow: 0 0 10px color-mix(in srgb, var(--c-accent) 55%, transparent), 0 0 28px color-mix(in srgb, var(--c-accent) 30%, transparent);
