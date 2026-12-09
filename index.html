@@ -18,7 +18,7 @@
   <!-- Self-hosted fonts: the page makes no third-party requests -->
   <link rel="preload" href="assets/fonts/martian-mono-latin-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/style.css?v=10">
+  <link rel="stylesheet" href="assets/css/style.css?v=11">
 
   <!-- Apply the saved theme before first paint (no flash). Dark by default. -->
   <script>
@@ -34,10 +34,10 @@
   <!-- Electric field: turbulence filter used to make crackling outlines around the name and logo -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
     <filter id="electric" x="-20%" y="-40%" width="140%" height="180%">
-      <feTurbulence type="turbulence" baseFrequency="0.02 0.08" numOctaves="2" seed="2" result="noise">
+      <feTurbulence type="turbulence" baseFrequency="0.05 0.12" numOctaves="2" seed="2" result="noise">
         <animate attributeName="seed" values="1;2;3;4;5;6;7;8" dur="0.8s" calcMode="discrete" repeatCount="indefinite"/>
       </feTurbulence>
-      <feDisplacementMap in="SourceGraphic" in2="noise" scale="7" xChannelSelector="R" yChannelSelector="B"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="3" xChannelSelector="R" yChannelSelector="B"/>
     </filter>
   </svg>
 
@@ -63,7 +63,7 @@
        MOBILE TOP BAR (hidden on wide screens, where the rail is visible)
        ================================================================ -->
   <header class="topbar">
-    <a class="brand" href="#home" aria-label="VIRUS, back to top"><span class="brand__prompt" aria-hidden="true">&gt;_</span>VIRUS</a>
+    <a class="brand" href="#home" aria-label="VIRUS, back to top"><span class="brand__prompt" aria-hidden="true">&gt;_</span><span class="volt" data-text="VIRUS">VIRUS</span></a>
     <div class="topbar__actions">
       <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch to light theme">
         <svg class="icon icon--sun" aria-hidden="true"><use href="#i-sun"/></svg>
@@ -81,7 +81,7 @@
        On small screens this becomes a slide-in drawer.
        ================================================================ -->
   <aside class="rail" id="rail" aria-label="Site navigation">
-    <a class="brand rail__brand" href="#home" aria-label="VIRUS, back to top"><span class="brand__prompt" aria-hidden="true">&gt;_</span>VIRUS</a>
+    <a class="brand rail__brand" href="#home" aria-label="VIRUS, back to top"><span class="brand__prompt" aria-hidden="true">&gt;_</span><span class="volt" data-text="VIRUS">VIRUS</span></a>
 
     <nav class="rail__nav" aria-label="Sections">
       <p class="rail__label" aria-hidden="true">open ports</p>
@@ -129,8 +129,8 @@
         <p class="status-pill"><span class="status-pill__dot" aria-hidden="true"></span>Open to penetration testing internships</p>
 
         <h1 class="hero__title" id="hero-title">
-          <span>Abdelrahman</span>
-          <span>Mohamed<span class="hero__cursor" aria-hidden="true"></span></span>
+          <span><span class="volt" data-text="Abdelrahman">Abdelrahman</span></span>
+          <span><span class="volt" data-text="Mohamed">Mohamed</span><span class="hero__cursor" aria-hidden="true"></span></span>
         </h1>
 
         <div class="hero__body">

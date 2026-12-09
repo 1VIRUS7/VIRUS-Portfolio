@@ -1278,24 +1278,17 @@ code, kbd { font-family: var(--f-mono); font-size: 0.85em; }
   .meter.is-visible .meter__cells i.is-on { animation: none; }
 }
 
-/* ===== Electricity field around the VIRUS logo and the hero name */
-.brand, .hero__title { position: relative; isolation: isolate; }
-.hero__title { width: fit-content; }
-.brand::before, .hero__title::before, .brand::after, .hero__title::after {
-  content: ""; position: absolute; pointer-events: none; border-radius: 10px; z-index: -1;
-  border: 2px solid var(--c-accent);
-  filter: url(#electric) drop-shadow(0 0 6px var(--c-accent));
+/* ===== Electricity on the letters of the VIRUS logo and the hero name.
+   A stroked copy of each word (data-text) is distorted by the #electric SVG filter so arcs crackle along the glyph outlines. */
+.volt { position: relative; display: inline-block; text-shadow: 0 0 8px color-mix(in srgb, var(--c-accent) 55%, transparent), 0 0 20px color-mix(in srgb, var(--c-accent) 25%, transparent); }
+.volt::before, .volt::after {
+  content: attr(data-text); position: absolute; left: 0; top: 0; pointer-events: none;
+  color: transparent; text-shadow: none; white-space: nowrap;
+  -webkit-text-stroke: 1px var(--c-accent);
+  filter: url(#electric) drop-shadow(0 0 4px var(--c-accent));
 }
-.brand::before, .brand::after { inset: -6px -10px; }
-.hero__title::before, .hero__title::after { inset: -0.15em -0.3em; }
-.brand::after, .hero__title::after { border-color: #fff; opacity: 0.55; transform: scale(1.015, 1.06); animation: field-flicker 1.7s steps(1) infinite; }
-.brand, .hero__title { animation: name-glow 3s ease-in-out infinite; }
-@keyframes name-glow {
-  0%, 100% { text-shadow: 0 0 6px color-mix(in srgb, var(--c-accent) 55%, transparent), 0 0 18px color-mix(in srgb, var(--c-accent) 25%, transparent); }
-  50% { text-shadow: 0 0 10px color-mix(in srgb, var(--c-accent) 75%, transparent), 0 0 28px color-mix(in srgb, var(--c-accent) 40%, transparent); }
-}
-@keyframes field-flicker { 0%, 100% { opacity: 0.55; } 40% { opacity: 0.15; } 45% { opacity: 0.7; } 70% { opacity: 0.3; } }
+.volt::after { -webkit-text-stroke: 1px #fff; opacity: 0.6; animation: volt-flicker 1.3s steps(1) infinite; }
+@keyframes volt-flicker { 0%, 100% { opacity: 0.6; } 30% { opacity: 0.1; } 34% { opacity: 0.8; } 65% { opacity: 0.25; } }
 @media (prefers-reduced-motion: reduce) {
-  .brand, .hero__title, .brand::after, .hero__title::after { animation: none; }
-  .brand::before, .hero__title::before, .brand::after, .hero__title::after { filter: drop-shadow(0 0 6px var(--c-accent)); }
+  .volt::before, .volt::after { filter: drop-shadow(0 0 4px var(--c-accent)); animation: none; }
 }
