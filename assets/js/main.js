@@ -206,7 +206,12 @@
     target.scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'start' });
     target.setAttribute('tabindex', '-1');
     target.focus({ preventScroll: true });
-    history.replaceState(null, '', '#' + id);
+    stripHash();
+  }
+
+  /** Keep the address bar on the bare page URL (no #section). */
+  function stripHash() {
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
   }
 
 
@@ -927,3 +932,24 @@ document.addEventListener('click', (e) => {
 document.addEventListener('animationend', (e) => {
   if (e.animationName === 'zap') e.target.classList.remove('is-zapping');
 });
+
+// Keep the URL clean: every in-page link scrolls without adding #section, and any hash on load is removed.
+(function () {
+  const clean = () => { if (location.hash) history.replaceState(null, '', location.pathname + location.search); };
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a || e.defaultPrevented) { setTimeout(clean, 0); return; }
+    const id = a.getAttribute('href').slice(1);
+    const t = id && document.getElementById(id);
+    if (!t) return;
+    e.preventDefault();
+    t.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    clean();
+  });
+  window.addEventListener('hashchange', clean);
+  window.addEventListener('load', () => {
+    const id = location.hash.slice(1); const t = id && document.getElementById(id);
+    if (t) t.scrollIntoView({ block: 'start' });
+    clean();
+  });
+})();
