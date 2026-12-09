@@ -1198,3 +1198,36 @@ code, kbd { font-family: var(--f-mono); font-size: 0.85em; }
   }
   .t-caret { animation: none; }
 }
+
+/* ===== Electric buttons: a spark of current runs around the border, with a glow and flicker on hover.
+   Original CSS (no third-party assets). Falls back to the plain button where @property is unsupported. */
+@property --spark { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+.btn { position: relative; isolation: isolate; }
+.btn::before, .btn::after {
+  content: ""; position: absolute; inset: -2px; border-radius: inherit; pointer-events: none; z-index: -1;
+  padding: 2px;
+  background: conic-gradient(from var(--spark), transparent 0 70%, color-mix(in srgb, var(--c-accent) 40%, transparent) 78%, #fff 84%, var(--c-accent) 88%, transparent 94%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: spark-run 3.2s linear infinite;
+}
+.btn::after { filter: blur(6px); opacity: 0.55; }
+.btn--primary { box-shadow: 0 0 0 0 transparent; }
+.btn:hover, .btn:focus-visible {
+  box-shadow: 0 0 10px color-mix(in srgb, var(--c-accent) 55%, transparent), 0 0 28px color-mix(in srgb, var(--c-accent) 30%, transparent);
+  animation: zap 0.9s steps(1) 1;
+}
+.btn:hover::before, .btn:hover::after, .btn:focus-visible::before, .btn:focus-visible::after { animation-duration: 1.1s; }
+.btn:hover::after { opacity: 0.9; }
+@keyframes spark-run { to { --spark: 360deg; } }
+@keyframes zap {
+  0%   { filter: brightness(1.35) drop-shadow(0 0 6px var(--c-accent)); }
+  12%  { filter: brightness(0.95); }
+  20%  { filter: brightness(1.5) drop-shadow(0 0 10px var(--c-accent)); }
+  30%, 100% { filter: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn::before, .btn::after { animation: none; background: color-mix(in srgb, var(--c-accent) 70%, transparent); }
+  .btn::after { opacity: 0.35; }
+  .btn:hover, .btn:focus-visible { animation: none; }
+}
