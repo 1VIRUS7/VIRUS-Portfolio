@@ -1228,3 +1228,23 @@ code, kbd { font-family: var(--f-mono); font-size: 0.85em; }
   .btn::after { opacity: 0.35; }
   .btn.is-zapping { animation: none; }
 }
+
+/* ===== Forensics activity cards: a glowing light travels around the whole border. */
+@property --orbit { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+.activity { position: relative; isolation: isolate; }
+.activity::before, .activity::after {
+  content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; z-index: 1;
+  padding: 3px;
+  background: conic-gradient(from var(--orbit), transparent 0 55%, color-mix(in srgb, var(--cat) 30%, transparent) 70%, var(--cat) 88%, #fff 95%, transparent 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: orbit 6s linear infinite;
+}
+.activity::after { filter: blur(10px); opacity: 0.9; z-index: -1; inset: -3px; padding: 6px; }
+.activity:nth-of-type(2)::before, .activity:nth-of-type(2)::after { animation-delay: -1.5s; }
+.activity:nth-of-type(3)::before, .activity:nth-of-type(3)::after { animation-delay: -3s; }
+.activity:nth-of-type(4)::before, .activity:nth-of-type(4)::after { animation-delay: -4.5s; }
+@keyframes orbit { to { --orbit: 360deg; } }
+@media (prefers-reduced-motion: reduce) {
+  .activity::before, .activity::after { animation: none; background: none; }
+}
