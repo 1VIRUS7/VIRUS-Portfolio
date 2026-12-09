@@ -1232,9 +1232,9 @@ code, kbd { font-family: var(--f-mono); font-size: 0.85em; }
 /* ===== Orbiting light: a glow travels around the whole border of forensics cards, the degree and certificates. */
 @property --orbit { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
 .activity { --orbit-c: var(--cat); }
-.degree, .cert { --orbit-c: var(--c-accent); }
-.activity, .degree, .cert { position: relative; isolation: isolate; }
-.activity::before, .activity::after, .degree::before, .degree::after, .cert::before, .cert::after {
+.degree, .cert, .filter { --orbit-c: var(--c-accent); }
+.activity, .degree, .cert, .filter { position: relative; isolation: isolate; }
+.activity::before, .activity::after, .degree::before, .degree::after, .cert::before, .cert::after, .filter::before, .filter::after {
   content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; z-index: 1;
   padding: 3px;
   background: conic-gradient(from var(--orbit), transparent 0 55%, color-mix(in srgb, var(--orbit-c) 30%, transparent) 70%, var(--orbit-c) 88%, #fff 95%, transparent 100%);
@@ -1242,7 +1242,7 @@ code, kbd { font-family: var(--f-mono); font-size: 0.85em; }
           mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
   animation: orbit 6s linear infinite;
 }
-.activity::after, .degree::after, .cert::after { filter: blur(10px); opacity: 0.9; z-index: -1; inset: -3px; padding: 6px; }
+.activity::after, .degree::after, .cert::after, .filter::after { filter: blur(10px); opacity: 0.9; z-index: -1; inset: -3px; padding: 6px; }
 @keyframes orbit { to { --orbit: 360deg; } }
 
 /* ===== Side panel: the current section's entry crackles with current. */
@@ -1258,7 +1258,7 @@ code, kbd { font-family: var(--f-mono); font-size: 0.85em; }
 @keyframes zip { from { background-position: -100% 0; } to { background-position: 200% 0; } }
 @keyframes bolt { 0%, 100% { opacity: 1; } 92% { opacity: 0.35; } 94% { opacity: 1; } 96% { opacity: 0.5; } }
 @media (prefers-reduced-motion: reduce) {
-  .activity::before, .activity::after, .degree::before, .degree::after, .cert::before, .cert::after { animation: none; background: none; }
+  .activity::before, .activity::after, .degree::before, .degree::after, .cert::before, .cert::after, .filter::before, .filter::after { animation: none; background: none; }
   .port[aria-current="true"]::before, .port[aria-current="true"]::after { animation: none; }
 }
 
