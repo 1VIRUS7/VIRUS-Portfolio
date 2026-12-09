@@ -917,3 +917,13 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
+
+// Electric buttons: one flicker on click (hover only glows, via CSS).
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('.btn');
+  if (!btn || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  btn.classList.remove('is-zapping'); void btn.offsetWidth; btn.classList.add('is-zapping');
+});
+document.addEventListener('animationend', (e) => {
+  if (e.animationName === 'zap') e.target.classList.remove('is-zapping');
+});
