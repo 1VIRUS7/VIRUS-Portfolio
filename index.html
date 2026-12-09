@@ -18,7 +18,7 @@
   <!-- Self-hosted fonts: the page makes no third-party requests -->
   <link rel="preload" href="assets/fonts/martian-mono-latin-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/style.css?v=12">
+  <link rel="stylesheet" href="assets/css/style.css?v=13">
 
   <!-- Apply the saved theme before first paint (no flash). Dark by default. -->
   <script>
@@ -37,7 +37,7 @@
       <feTurbulence type="turbulence" baseFrequency="0.05 0.12" numOctaves="2" seed="2" result="noise">
         <animate attributeName="seed" values="1;2;3;4;5;6;7;8" dur="0.8s" calcMode="discrete" repeatCount="indefinite"/>
       </feTurbulence>
-      <feDisplacementMap in="SourceGraphic" in2="noise" scale="3" xChannelSelector="R" yChannelSelector="B"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="6" xChannelSelector="R" yChannelSelector="B"/>
     </filter>
   </svg>
 
