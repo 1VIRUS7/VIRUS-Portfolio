@@ -1,0 +1,159 @@
+
+### 0. Tool versions
+[2026-12-09T00:45:02Z] $ uname -srm; dd --version | head -1; sha256sum --version | head -1; fls -V; foremost -V 2>&1 | head -1; mkfs.fat --help 2>&1 | head -1
+Linux 6.18.44-fc-v1401 x86_64
+dd (coreutils) 9.4
+sha256sum (GNU coreutils) 9.4
+The Sleuth Kit ver 4.12.1
+1.5.7
+Usage: mkfs.fat [OPTIONS] TARGET [BLOCKS]
+(exit 0)
+
+### 1. Create the virtual test medium (64 MiB, FAT32)
+[2026-12-09T00:45:02Z] $ dd if=/dev/zero of=TM-USB-01.img bs=1M count=64 status=none && mkfs.vfat -F 32 -n DF_TESTUSB -i 2350A4A4 TM-USB-01.img
+mkfs.fat 4.2 (2021-01-31)
+(exit 0)
+[2026-12-09T00:45:02Z] $ ls -l TM-USB-01.img; file TM-USB-01.img
+-rw-r--r-- 1 root root 67108864 Dec  9 00:45 TM-USB-01.img
+TM-USB-01.img: DOS/MBR boot sector, code offset 0x58+2, OEM-ID "mkfs.fat", Media descriptor 0xf8, sectors/track 32, heads 8, sectors 131072 (volumes > 32 MB), FAT (32 bit), sectors/FAT 1009, serial number 0x2350a4a4, label: "DF_TESTUSB "
+(exit 0)
+
+### 2. Load synthetic test data (no real personal data)
+[2026-12-09T00:45:02Z] $ mkdir -p seed && for i in $(seq 1 40); do printf 'EMP-%04d,Test Employee %d,Salary %d,CONFIDENTIAL-TESTDATA-235012\n' $i $i $((9000+i*37)); done > seed/hr_payroll_TEST.csv
+(exit 0)
+[2026-12-09T00:45:02Z] $ python3 -c "open('seed/project_plan_TEST.txt','w').write(('CONFIDENTIAL-TESTDATA-235012 project plan line\n')*800)"; head -c 180000 /dev/urandom > seed/backup_archive_TEST.bin
+(exit 0)
+[2026-12-09T00:45:02Z] $ python3 -c "from PIL import Image,ImageDraw;im=Image.new('RGB',(320,200),'white');ImageDraw.Draw(im).rectangle([20,20,300,180],fill='navy');im.save('seed/scan_TEST.jpg',quality=90)"
+(exit 0)
+[2026-12-09T00:45:02Z] $ mcopy -i TM-USB-01.img seed/* ::/ && mdir -i TM-USB-01.img ::/
+ Volume in drive : is DF_TESTUSB 
+ Volume Serial Number is 2350-A4A4
+Directory for ::/
+
+BACKUP~1 BIN    180000 2026-12-09   0:45  backup_archive_TEST.bin
+HR_PAY~1 CSV      2684 2026-12-09   0:45  hr_payroll_TEST.csv
+PROJEC~1 TXT     37600 2026-12-09   0:45  project_plan_TEST.txt
+SCAN_T~1 JPG      4500 2026-12-09   0:45  scan_TEST.jpg
+        4 files             224 784 bytes
+                         65 832 960 bytes free
+
+(exit 0)
+
+### 3. Delete two files to create recoverable remnants (normal user deletion)
+[2026-12-09T00:45:02Z] $ mdel -i TM-USB-01.img ::/hr_payroll_TEST.csv ::/scan_TEST.jpg && mdir -i TM-USB-01.img ::/
+ Volume in drive : is DF_TESTUSB 
+ Volume Serial Number is 2350-A4A4
+Directory for ::/
+
+BACKUP~1 BIN    180000 2026-12-09   0:45  backup_archive_TEST.bin
+PROJEC~1 TXT     37600 2026-12-09   0:45  project_plan_TEST.txt
+        2 files             217 600 bytes
+                         65 840 640 bytes free
+
+(exit 0)
+
+### 4. Document initial condition
+[2026-12-09T00:45:02Z] $ sha256sum TM-USB-01.img | tee pre_sha256.txt
+88de38bf0182e6d60b669305c37453737e05bcbf24e934b8a08c99e75b3bcbdb  TM-USB-01.img
+(exit 0)
+[2026-12-09T00:45:02Z] $ od -A x -t x1z -v -j 0 -N 64 TM-USB-01.img
+000000 eb 58 90 6d 6b 66 73 2e 66 61 74 00 02 01 20 00  >.X.mkfs.fat... .<
+000010 02 00 00 00 00 f8 00 00 20 00 08 00 00 00 00 00  >........ .......<
+000020 00 00 02 00 f1 03 00 00 00 00 00 00 02 00 00 00  >................<
+000030 01 00 06 00 00 00 00 00 00 00 00 00 00 00 00 00  >................<
+000040
+(exit 0)
+[2026-12-09T00:45:02Z] $ fsstat TM-USB-01.img | head -20
+FILE SYSTEM INFORMATION
+--------------------------------------------
+File System Type: FAT32
+
+OEM Name: mkfs.fat
+Volume ID: 0x2350a4a4
+Volume Label (Boot Sector): DF_TESTUSB 
+Volume Label (Root Directory): DF_TESTUSB 
+File System Type Label: FAT32   
+Next Free Sector (FS Info): 2491
+Free Sector Count (FS Info): 128595
+
+Sectors before file system: 0
+
+File System Layout (in sectors)
+Total Range: 0 - 131071
+* Reserved: 0 - 31
+** Boot Sector: 0
+** FS Info Sector: 1
+** Backup Boot Sector: 6
+(exit 0)
+[2026-12-09T00:45:02Z] $ fls -r -p TM-USB-01.img
+r/r 3:	DF_TESTUSB  (Volume Label Entry)
+r/r 6:	backup_archive_TEST.bin
+r/r * 9:	hr_payroll_TEST.csv
+r/r 12:	project_plan_TEST.txt
+r/r * 14:	scan_TEST.jpg
+v/v 2064355:	$MBR
+v/v 2064356:	$FAT1
+v/v 2064357:	$FAT2
+V/V 2064358:	$OrphanFiles
+(exit 0)
+[2026-12-09T00:45:02Z] $ echo -n 'Occurrences of marker CONFIDENTIAL-TESTDATA-235012: '; grep -a -o 'CONFIDENTIAL-TESTDATA-235012' TM-USB-01.img | wc -l
+Occurrences of marker CONFIDENTIAL-TESTDATA-235012: 840
+(exit 0)
+[2026-12-09T00:45:03Z] $ python3 -c "d=open('TM-USB-01.img','rb').read();print('Non-zero bytes:',sum(1 for b in d if b))"
+Non-zero bytes: 225497
+(exit 0)
+[2026-12-09T00:45:03Z] $ foremost -q -t jpg -i TM-USB-01.img -o carve_pre >/dev/null 2>&1; echo 'Files carved before sanitization:'; find carve_pre -type f ! -name audit.txt | sort
+Files carved before sanitization:
+carve_pre/jpg/00002483.jpg
+(exit 0)
+[2026-12-09T00:45:03Z] $ INODE=$(fls -r TM-USB-01.img | grep -i 'hr_payroll' | sed -E 's/^[^0-9]*([0-9]+):.*/\1/'); echo "Recovering deleted inode $INODE"; icat -r TM-USB-01.img $INODE | head -3
+Recovering deleted inode 9
+EMP-0001,Test Employee 1,Salary 9037,CONFIDENTIAL-TESTDATA-235012
+EMP-0002,Test Employee 2,Salary 9074,CONFIDENTIAL-TESTDATA-235012
+EMP-0003,Test Employee 3,Salary 9111,CONFIDENTIAL-TESTDATA-235012
+(exit 0)
+
+### 5. Execute Clear: single-pass overwrite of all user-addressable sectors with zeros
+[2026-12-09T00:45:03Z] $ SIZE=$(stat -c %s TM-USB-01.img); echo "Medium size: $SIZE bytes"; dd if=/dev/zero of=TM-USB-01.img bs=1M count=$((SIZE/1048576)) conv=notrunc,fsync 2>&1
+Medium size: 67108864 bytes
+64+0 records in
+64+0 records out
+67108864 bytes (67 MB, 64 MiB) copied, 0.0260353 s, 2.6 GB/s
+(exit 0)
+
+### 6. Verification
+[2026-12-09T00:45:03Z] $ ls -l TM-USB-01.img; sha256sum TM-USB-01.img | tee post_sha256.txt
+-rw-r--r-- 1 root root 67108864 Dec  9 00:45 TM-USB-01.img
+3b6a07d0d404fab4e23b6d34bc6696a6a312dd92821332385e5af7c01c421351  TM-USB-01.img
+(exit 0)
+[2026-12-09T00:45:04Z] $ head -c $(stat -c %s TM-USB-01.img) /dev/zero | sha256sum | sed 's/-/(all-zero reference of the same size)/'
+3b6a07d0d404fab4e23b6d34bc6696a6a312dd92821332385e5af7c01c421351  (all-zero reference of the same size)
+(exit 0)
+[2026-12-09T00:45:04Z] $ cmp -n $(stat -c %s TM-USB-01.img) TM-USB-01.img /dev/zero && echo 'Read-back check: every byte is 0x00'
+Read-back check: every byte is 0x00
+(exit 0)
+[2026-12-09T00:45:04Z] $ python3 -c "d=open('TM-USB-01.img','rb').read();print('Non-zero bytes:',sum(1 for b in d if b))"
+Non-zero bytes: 0
+(exit 0)
+[2026-12-09T00:45:04Z] $ echo -n 'Occurrences of marker CONFIDENTIAL-TESTDATA-235012: '; grep -a -o 'CONFIDENTIAL-TESTDATA-235012' TM-USB-01.img | wc -l
+Occurrences of marker CONFIDENTIAL-TESTDATA-235012: 0
+(exit 0)
+[2026-12-09T00:45:04Z] $ fsstat TM-USB-01.img
+Cannot determine file system type
+(exit 1)
+[2026-12-09T00:45:04Z] $ fls -r TM-USB-01.img
+Cannot determine file system type
+(exit 1)
+[2026-12-09T00:45:04Z] $ foremost -q -t all -i TM-USB-01.img -o carve_post >/dev/null 2>&1; echo -n 'Files carved after sanitization: '; find carve_post -type f ! -name audit.txt | wc -l
+Files carved after sanitization: 0
+(exit 0)
+[2026-12-09T00:45:05Z] $ od -A x -t x1z -v TM-USB-01.img | head -4; echo ...; od -A x -t x1z TM-USB-01.img | tail -3
+000000 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  >................<
+000010 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  >................<
+000020 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  >................<
+000030 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  >................<
+...
+000000 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  >................<
+*
+4000000
+(exit 0)
