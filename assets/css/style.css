@@ -1243,10 +1243,6 @@ code, kbd { font-family: var(--f-mono); font-size: 0.85em; }
   animation: orbit 6s linear infinite;
 }
 .activity::after, .degree::after, .cert::after { filter: blur(10px); opacity: 0.9; z-index: -1; inset: -3px; padding: 6px; }
-.cert::before, .cert::after { animation-duration: 4.5s; }
-.activity:nth-of-type(2)::before, .activity:nth-of-type(2)::after, .cert:nth-child(2)::before, .cert:nth-child(2)::after { animation-delay: -1.5s; }
-.activity:nth-of-type(3)::before, .activity:nth-of-type(3)::after, .cert:nth-child(3)::before, .cert:nth-child(3)::after { animation-delay: -3s; }
-.activity:nth-of-type(4)::before, .activity:nth-of-type(4)::after, .cert:nth-child(4)::before, .cert:nth-child(4)::after { animation-delay: -4.5s; }
 @keyframes orbit { to { --orbit: 360deg; } }
 
 /* ===== Side panel: the current section's entry crackles with current. */
